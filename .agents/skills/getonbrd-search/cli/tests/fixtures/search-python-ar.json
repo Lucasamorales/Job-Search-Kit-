@@ -1,0 +1,441 @@
+{
+ "data": [
+  {
+   "id": "senior-ai-full-stack-engineer-common-forge-ventures-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Senior AI / Full-Stack Engineer",
+    "description_headline": "Core requirements",
+    "description": "<ul><li>Background in B2B SaaS or product-led companies.</li><li>5+ years of full-stack development experience, with strong fluency in either TypeScript/Node or Python (ideally both) and a modern frontend framework (React, Next.js, or Angular).</li><li>Hands-on agent work: tool or function calling, multi-step orchestration, retrieval, structured output, evals, guardrails, and managing cost and latency.</li><li>Production-level use of AI coding tools (Claude Code, Cursor, Copilot, etc.). You have shipped LLM features to paying B2B customers.</li><li>Hands-on experience with CI/CD, containerization (Docker), and at least one major cloud (GCP, AWS, or Azure). Solid grasp of DevOps fundamentals: IaC, monitoring, logging, alerting.</li><li>Comfortable working in a fast-moving environment where priorities shift and you're expected to own outcomes.</li><li>Very strong written English (C1 or C2). We write things down.</li><li>You work well as a peer on a team of senior engineers: you review their code, and they review yours.</li></ul>",
+    "projects": "<p>Common Forge has been developing custom software for over 20 years. Today, we are on a mission to support construction &amp; trade companies by leveraging advanced technologies to enhance their project planning and talent development processes.</p><p>We are hiring a senior engineer who ships product features end-to-end and brings genuine fluency with AI development tooling. The majority of your time will be building the features users see, while you will also spend time making our engineering team faster, more reliable, and more leveraged through AI-augmented workflows. If you have built with Claude Code, Cursor, Codex, etc. and can point to concrete output that proves it, let's talk.</p><p>We are looking for a team member who has shipped LLM-based agents to customers in a B2B SaaS product. You code with AI assistants every day and know what a modern CI/CD pipeline looks like. Construction experience is a plus. This is not an ML research or model-training role.</p>",
+    "functions_headline": "What you'll do",
+    "functions": "<ul><li>Own features end to end: the React and Next.js front end, the TypeScript APIs, Postgres, and the deploy. Must have strong PR hygiene.</li><li>Design, build and ship LLM agents and features in our product: tool calling over our APIs and data, multi-step workflows, retrieval and structured output.</li><li>Build the evals, guardrails and logging that prove those features work, and keep the cost and latency of each model call in check.</li><li>Turn vague problems from contractors (project managers, superintendents, foremen) into scoped features and talk to those users when it helps.</li><li>Ship small, frequent releases through CI/CD: automated tests, a staging environment, container deploys on Google Cloud.</li><li>Translate requirements into clean, tested, maintainable code with strong PR hygiene.</li><li>Use AI coding assistants every day and share the workflows with the team.</li><li>Work directly with product, other engineers, and occasionally customers. Bridge feature work and infra reliability. Review code thoughtfully and mentor where it helps.</li></ul>",
+    "benefits_headline": "Compensation and benefits",
+    "benefits": "<ul><li><strong>Health:</strong> $150/month health and wellness stipend.</li><li><strong>Engagement:</strong> B2B contract. 30-day mutual notice.</li><li><strong>Fully remote.</strong> We are based in Denver, Colorado (MT, UTC-7). There must be significant overlap with US business hours.</li><li><strong>Async-first.</strong> Docs, Loom, and well-written PRs are the norm. Meetings happen when they're the fastest path to clarity.</li><li><strong>Small team, direct access.</strong> No middle layer between you and the people making decisions. Your work ships fast.</li><li><strong>Latest tooling.</strong> We use the best AI tools available and expect you to do the same.</li></ul>",
+    "desirable_headline": "Nice to have",
+    "desirable": "<ul><li>Prior startup experience where you were the only owner of an area.</li><li>A background in construction, the trades or field services.</li><li>Google Cloud, especially Cloud Run.</li><li>Multi-tenant SaaS.</li><li>Terraform and GitHub Actions.</li><li>Public work that shows how you build with AI: open source, write-ups or talks.</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Machine Learning & AI",
+    "perks": [
+     "flexible_hours"
+    ],
+    "min_salary": 3000,
+    "max_salary": 5000,
+    "published_at": 1794295583,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 42,
+    "location_regions": {
+     "data": [
+      {
+       "id": "central_america",
+       "type": "region",
+       "attributes": {
+        "name": "Central America"
+       }
+      },
+      {
+       "id": "south_america",
+       "type": "region",
+       "attributes": {
+        "name": "South America"
+       }
+      }
+     ]
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": "1",
+      "type": "modality",
+      "attributes": {
+       "name": "Full time",
+       "locale_key": "full_time"
+      }
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 123,
+       "type": "tag"
+      },
+      {
+       "id": 141,
+       "type": "tag"
+      },
+      {
+       "id": 259,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 762,
+       "type": "tag"
+      },
+      {
+       "id": 37119,
+       "type": "tag"
+      },
+      {
+       "id": 73587,
+       "type": "tag"
+      },
+      {
+       "id": 85092,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "common-forge-ventures",
+      "type": "company",
+      "attributes": {
+       "name": "Common Forge Ventures",
+       "description": "At Common Forge, we’re not just developers; we’re builders committed to creating solutions for real problems. ",
+       "long_description": "",
+       "projects": "<p>Common Forge Ventures is seeking a Senior Data Engineer to join one of our venture studio startups, a high-growth com",
+       "benefits": "<p>At Common Forge, you will enjoy a remote working environment with flexible hours, allowing you to balance personal an",
+       "web": "https://commonforge.co",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": null,
+       "country": "US",
+       "response_time_in_days": {
+        "min": 1,
+        "max": 5
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/16285/CFV_Icon_Orange_2x(2).png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/senior-ai-full-stack-engineer-common-forge-ventures-remote"
+   }
+  },
+  {
+   "id": "python-ml-optimization-engineer-improving-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Python ML & Optimization Engineer",
+    "description_headline": "Qualifications and requirements",
+    "description": "<ul><li><strong>Python:</strong> Development skills with experience implementing, modifying, and troubleshooting production-grade ML or mathematical optimization solutions.</li><li><strong>Optimization / Solvers:</strong> Hands-on optimization and solver experience.</li><li><strong>Machine Learning:</strong> Experience working with machine learning platforms.</li><li>Experience tuning, retraining, or reconfiguring optimization/ML solutions for different operational constraints.</li><li>Ability to work independently in an existing codebase where documentation and subject-matter knowledge may be limited.</li></ul>",
+    "projects": "<p>The role focuses on reverse-engineering and adapting an existing optimization solution for manufacturing scheduling.</p><p>The engineer will take an existing model/solver created by another team, understand it, and modify/customize it rather than developing an algorithm from scratch.</p><p>The application supports a manufacturing process where the sales team gathers customer orders, with customers providing the metal and paint, sometimes on short notice. The tool is designed to minimize transition time during production. A paint change can require approximately 20 minutes, so the solution helps reduce these transitions and maximize throughput by grouping paints by color, grouping steel dimensions, and minimizing downtime on the production line.</p>",
+    "functions_headline": "Job functions",
+    "functions": "<ul><li>Reverse-engineer and understand an existing optimization model/solver created by another team.</li><li>Modify and customize the existing solution for different operational constraints.</li><li>Adapt the Australian implementation to North American plant scheduling and paint/coating line requirements.</li><li>Implement, modify, and troubleshoot production-grade ML or mathematical optimization solutions.</li><li>Tune, retrain, or reconfigure optimization and ML solutions based on changing operational requirements.</li><li>Support a manufacturing scheduling solution designed to minimize production transitions, machine downtime, and changeovers while maximizing throughput.</li><li>Work independently within an existing codebase where documentation and subject-matter knowledge may be limited.</li></ul>",
+    "benefits_headline": "Benefits",
+    "benefits": "<ul><li>Contrato a largo plazo.</li><li>100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al año.</li><li>2 revisiones salariales al año.</li><li>Clases de inglés.</li><li>Equipamiento Apple.</li><li>Plataforma de cursos en linea</li><li>Budget para compra de libros.</li><li>Budget para compra de materiales de trabajo</li><li>mucho mas..</li></ul>",
+    "desirable_headline": "Nice to have skills",
+    "desirable": "<ul><li>Azure Machine Learning experience. Azure ML is desirable but should not be an absolute screening requirement if the candidate has strong ML/optimization fundamentals.</li><li>Experience with manufacturing scheduling, production optimization, constraint optimization, or supply-chain scheduling.</li><li>Experience working with sequencing problems involving manufacturing jobs, machine downtime, production changeovers, or similar operational constraints.</li></ul>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [
+     "computer_provided",
+     "vacation_over_legal"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1794176409,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 22,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": "costa_rica",
+       "type": "country",
+       "attributes": {
+        "name": "Costa Rica"
+       }
+      },
+      {
+       "id": "mexico",
+       "type": "country",
+       "attributes": {
+        "name": "Mexico"
+       }
+      },
+      {
+       "id": "argentina",
+       "type": "country",
+       "attributes": {
+        "name": "Argentina"
+       }
+      },
+      {
+       "id": "colombia",
+       "type": "country",
+       "attributes": {
+        "name": "Colombia"
+       }
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": "1",
+      "type": "modality",
+      "attributes": {
+       "name": "Full time",
+       "locale_key": "full_time"
+      }
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 18,
+       "type": "tag"
+      },
+      {
+       "id": 163,
+       "type": "tag"
+      },
+      {
+       "id": 19534,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "improving",
+      "type": "company",
+      "attributes": {
+       "name": "Improving",
+       "description": "Improving is an IT services firm focused on AI, Data, and Applications. We modernize legacy systems, build cloud-native ",
+       "long_description": "<p>Improving is dedicated to creating and fostering a great work culture that exemplifies teamwork, excellence, and fun.",
+       "projects": "<div>En Improving South America, brindamos servicios de TI para transformar la percepción del profesional de TI. Nos enf",
+       "benefits": "<ul><li>Contrato a largo plazo.</li><li>100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al",
+       "web": "https://www.improving.com/",
+       "twitter": "ImprovingSAM",
+       "github": "improving",
+       "facebook": "improvingdallas",
+       "angellist": "",
+       "country": "US",
+       "response_time_in_days": {
+        "min": 12,
+        "max": 26
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/4161/improving-splash-200px.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/python-ml-optimization-engineer-improving-remote"
+   }
+  },
+  {
+   "id": "full-stack-software-engineer-react-python-improving-remote",
+   "type": "job",
+   "attributes": {
+    "title": "Full-Stack Software Engineer (React + Python)",
+    "description_headline": "Qualifications and requirements",
+    "description": "<ul><li>Strong Python application development experience.</li><li>Strong React experience and ability to work within an existing React front end.</li><li>Experience integrating Python services/algorithms into React-based applications, including APIs and backend/frontend integration.</li><li>Comfortable working in and modifying an existing application rather than building a new application from scratch.</li><li>Experience working with Azure DevOps repositories and development environments, since the existing application/repository is hosted there.</li><li>Comfortable troubleshooting integration across an existing production system.</li></ul>",
+    "projects": "<p>The application supports a manufacturing process where the sales team gathers orders from customers. The customer provides the metal and the paint, sometimes on short notice. The application supports the production process by helping minimize transition time during the paint line operation.</p><p>Paint changes can require approximately 20 minutes, so the tool helps maximize throughput by grouping paints by color, grouping steel dimensions, and minimizing downtime on the line.</p>",
+    "functions_headline": "Job functions",
+    "functions": "<ul><li>Work within and modify an existing application rather than building a new application from scratch.</li><li>Support future development and enhancements of the existing application.</li><li>Work within an existing React front end.</li><li>Integrate Python services and algorithms into React-based applications, including APIs and backend/frontend integration.</li><li>Work with existing manual scheduling and drag-and-drop capabilities within the application.</li><li>Troubleshoot integration across an existing production system.</li><li>Work within the existing application and repository hosted in Azure DevOps.</li><li>Support QA testing as part of the development effort.</li></ul>",
+    "benefits_headline": "Benefits",
+    "benefits": "<ul><li>Contrato a largo plazo.</li><li>100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al año.</li><li>2 revisiones salariales al año.</li><li>Clases de inglés.</li><li>Equipamiento Apple.</li><li>Plataforma de cursos en linea</li><li>Budget para compra de libros.</li><li>Budget para compra de materiales de trabajo</li><li>mucho mas..</li></ul>",
+    "desirable_headline": "Desirable skills",
+    "desirable": "<p>Capable of supporting functional/integration testing and the QA cycle rather than requiring a dedicated QA resource initially.</p>",
+    "remote": true,
+    "remote_modality": "remote_local",
+    "remote_zone": null,
+    "countries": [
+     "Remote"
+    ],
+    "lang": "en",
+    "category_name": "Programming",
+    "perks": [
+     "computer_provided",
+     "vacation_over_legal"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1794166106,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 102,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": [
+      {
+       "id": "mexico",
+       "type": "country",
+       "attributes": {
+        "name": "Mexico"
+       }
+      },
+      {
+       "id": "costa_rica",
+       "type": "country",
+       "attributes": {
+        "name": "Costa Rica"
+       }
+      },
+      {
+       "id": "argentina",
+       "type": "country",
+       "attributes": {
+        "name": "Argentina"
+       }
+      },
+      {
+       "id": "colombia",
+       "type": "country",
+       "attributes": {
+        "name": "Colombia"
+       }
+      }
+     ]
+    },
+    "location_cities": {
+     "data": []
+    },
+    "modality": {
+     "data": {
+      "id": "1",
+      "type": "modality",
+      "attributes": {
+       "name": "Full time",
+       "locale_key": "full_time"
+      }
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 18,
+       "type": "tag"
+      },
+      {
+       "id": 123,
+       "type": "tag"
+      },
+      {
+       "id": 863,
+       "type": "tag"
+      },
+      {
+       "id": 1150,
+       "type": "tag"
+      },
+      {
+       "id": 1658,
+       "type": "tag"
+      },
+      {
+       "id": 5330,
+       "type": "tag"
+      },
+      {
+       "id": 5895,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "improving",
+      "type": "company",
+      "attributes": {
+       "name": "Improving",
+       "description": "Improving is an IT services firm focused on AI, Data, and Applications. We modernize legacy systems, build cloud-native ",
+       "long_description": "<p>Improving is dedicated to creating and fostering a great work culture that exemplifies teamwork, excellence, and fun.",
+       "projects": "<div>En Improving South America, brindamos servicios de TI para transformar la percepción del profesional de TI. Nos enf",
+       "benefits": "<ul><li>Contrato a largo plazo.</li><li>100% Remoto.</li><li>Vacaciones y PTOs</li><li>Posibilidad de recibir 2 bonos al",
+       "web": "https://www.improving.com/",
+       "twitter": "ImprovingSAM",
+       "github": "improving",
+       "facebook": "improvingdallas",
+       "angellist": "",
+       "country": "US",
+       "response_time_in_days": {
+        "min": 12,
+        "max": 26
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/4161/improving-splash-200px.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/full-stack-software-engineer-react-python-improving-remote"
+   }
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "per_page": 4,
+  "total_pages": 8
+ }
+}

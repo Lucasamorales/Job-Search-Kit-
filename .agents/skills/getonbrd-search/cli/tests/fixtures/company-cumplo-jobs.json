@@ -1,0 +1,295 @@
+{
+ "data": [
+  {
+   "id": "dev-ops-cumplo-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "DevOps",
+    "description_headline": "Requerimientos del cargo",
+    "description": "<ul><li>Cinco o más años de experiencia desempeñando roles de DevOps o Cloud Engineering.</li><li>Experiencia productiva comprobable en servicios core de AWS: ECS, RDS, Lambda, S3, VPC, IAM, KMS, SSM y Secrets Manager.</li><li>Experiencia de trabajo en producción con Infraestructura como Código (IaC) utilizando Pulumi, Terraform o ambos.</li><li>Manejo de contenedores Docker con orquestación sobre ECS.</li><li>Capacidad para leer, escribir y revisar código productivo en Node.js, Python o TypeScript.</li><li>Dominio profundo y avanzado del modelo IAM de AWS (policies, roles, conditions).</li><li>Inglés técnico fluido para lectura de documentación y redacción técnica.</li><li>Disponibilidad para trabajar de manera presencial en Las Condes, Santiago de Chile.</li></ul>",
+    "projects": "<p>Buscamos un perfil Senior con alto nivel de autonomía, rigurosidad técnica y capacidad para integrar la seguridad directamente en el corazón de nuestra infraestructura cloud en AWS. Quien asuma este rol cerrará la brecha entre la ejecución de arquitectura y el monitoreo de ciberseguridad, asegurando un ecosistema resiliente, automatizado y escalable que sostenga la aceleración económica e inyección de capital en el mercado.</p>",
+    "functions_headline": "Funciones del cargo",
+    "functions": "<ul><li>Garantizar la seguridad en el ciclo de desarrollo de software mediante el diseño e implementación de controles automáticos en pipelines de CI/CD (SAST, SCA, secret scanning e image scanning).</li><li>Liderar la seguridad de la infraestructura como código (IaC), asumiendo la propiedad técnica y velando por la resiliencia de componentes críticos en la nube de la organización.</li><li>Mitigar riesgos y vulnerabilidades técnicas, coordinando ciclos de mejora continua para la remediación de hallazgos en las plataformas.</li><li>Robustecer la defensa perimetral, optimizando las reglas de Web Application Firewall (WAF) y asegurando la cobertura contra estándares internacionales como OWASP Top 10.</li><li>Monitorear y optimizar accesos e identidades, operando herramientas de detección (GuardDuty, Security Hub, AWS Config) y fortaleciendo el modelo IAM.</li><li>Co-mantener y evolucionar stacks de IaC y componentes críticos como ECS, RDS, Security Groups, KMS, IAM, WAF, ACM, entre otros.</li></ul>",
+    "benefits_headline": "Condiciones",
+    "benefits": "<ul><li>5 días extra de vacaciones</li><li>Seguro complementario de salud</li><li>Día libre en cumpleaños</li><li>Convenio con Caja Los Andes</li></ul>",
+    "desirable_headline": "Opcionales",
+    "desirable": "",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Programming",
+    "perks": [
+     "flexible_hours",
+     "remote_partial",
+     "health_coverage",
+     "computer_provided",
+     "informal_dresscode",
+     "vacation_over_legal"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1794336455,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 25,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": "1",
+      "type": "modality",
+      "attributes": {
+       "name": "Full time",
+       "locale_key": "full_time"
+      }
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 18,
+       "type": "tag"
+      },
+      {
+       "id": 58,
+       "type": "tag"
+      },
+      {
+       "id": 141,
+       "type": "tag"
+      },
+      {
+       "id": 422,
+       "type": "tag"
+      },
+      {
+       "id": 628,
+       "type": "tag"
+      },
+      {
+       "id": 629,
+       "type": "tag"
+      },
+      {
+       "id": 887,
+       "type": "tag"
+      },
+      {
+       "id": 4535,
+       "type": "tag"
+      },
+      {
+       "id": 36742,
+       "type": "tag"
+      },
+      {
+       "id": 37356,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "cumplo",
+      "type": "company",
+      "attributes": {
+       "name": "Cumplo",
+       "description": "Conectamos a pequeñas y medianas empresas que necesitan financiamiento con inversionistas e instituciones que estén disp",
+       "long_description": "<p>Cumplo es una plataforma que conecta a empresas chilenas que buscan crecer con personas dispuestas a invertir en sus ",
+       "projects": "<p>Liderarás la definición e implementación de la arquitectura tecnológica para impulsar el crecimiento sostenible del n",
+       "benefits": "<ul><li>Personal Days: Día libre por cumpleaños y día libre por mudanza.</li><li>3 días extra de vacaciones</li><li>Moda",
+       "web": "http://www.cumplo.cl",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 14,
+        "max": 26
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/16082/Isotipo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/dev-ops-cumplo-santiago"
+   }
+  },
+  {
+   "id": "head-of-cybersecurity-cumplo-santiago",
+   "type": "job",
+   "attributes": {
+    "title": "Cybersecurity Lead",
+    "description_headline": "REQUISITOS / HABILIDADES BLANDAS",
+    "description": "<ul><li>4 a 6 años de experiencia liderando áreas o funciones estratégicas de ciberseguridad.</li><li>Experiencia sólida y comprobable en diseño y ejecución de planes de continuidad operacional (BCP) y recuperación ante desastres (DRP), incluyendo pruebas documentadas.</li><li>Experiencia técnica en gestión, mitigación y análisis forense de ciberataques e incidentes críticos.</li><li>Dominio de marcos de referencia como ISO 27001 o NIST CSF.</li></ul>",
+    "projects": "<p>Cumplo es una fintech de financiamiento colaborativo que conecta empresas en crecimiento con inversionistas, con operación en Chile, Perú y México. Buscamos impulsar el crecimiento de las empresas con financiamiento ágil, transparente y justo.</p><p><strong>OBJETIVO DEL CARGO</strong></p><p>Liderar la ciberseguridad de Cumplo tanto en lo técnico como en el gobierno: definir y mantener el marco normativo, gestionar el riesgo y asegurar que los controles sean demostrables ante auditores, el directorio y las autoridades.</p>",
+    "functions_headline": "RESPONSABILIDADES PRINCIPALES / FUNCIONES",
+    "functions": "<ul><li>Liderar la estrategia, arquitectura técnica y gobierno integral de ciberseguridad de Cumplo.</li><li>Definir y mantener actualizadas las políticas, estándares, procedimientos y líneas base de seguridad de la información.</li><li>Mapear y asegurar el cumplimiento de controles frente al marco regulatorio chileno (Ley 21.663 Marco de Ciberseguridad, Ley Fintech 21.521 y NCG 502 ante la CMF).</li><li>Dirigir la gestión de riesgos tecnológicos y reportar métricas e indicadores clave al CTSO, al Comité de Riesgo Operacional y al Directorio.</li><li>Liderar el equipo técnico de seguridad, potenciando el talento, la cultura preventiva y la autonomía operativa.</li><li>Comandar la respuesta a incidentes de seguridad complejos y la coordinación formal ante autoridades (ANCI y CMF).</li><li>Diseñar y ejecutar programas anuales de pentesting, escaneos de vulnerabilidades, simulacros documentados de BCP/DRP y evaluación de proveedores críticos.</li><li>Impulsar el programa transversal de concientización y cultura de seguridad para todos los cumplers.</li></ul>",
+    "benefits_headline": "BENEFICIOS",
+    "benefits": "<ul><li>3 días extra de vacaciones al año + 2 días administrativos </li><li>Tómate 5 días de vacaciones y te regalamos 1. </li><li>Seguro Complementario de Salud </li><li>1 semana de Work From Anywhere en invierno y verano. </li><li>Personal Days: Día libre para tu cumpleaños y mudanza. </li><li>Convenio con Wellhub </li><li>Sistema de puntos flexible</li><li>Convenio con Caja Los Andes.</li></ul><p>Cultura y Propósito: 🌎 Sé parte de la primera fintech certificada como Empresa B en la región, impulsando el crecimiento sustentable de las empresas que mueven la economía.</p>",
+    "desirable_headline": "DESEABLE",
+    "desirable": "<ul><li>Deseable: Conocimiento normativo en Ley Fintech (21.521) y regulaciones del sector financiero en Chile.</li></ul>",
+    "remote": false,
+    "remote_modality": "hybrid",
+    "remote_zone": null,
+    "countries": [
+     "Chile"
+    ],
+    "lang": "lang_not_specified",
+    "category_name": "Cybersecurity",
+    "perks": [
+     "flexible_hours",
+     "remote_partial",
+     "health_coverage",
+     "computer_provided",
+     "informal_dresscode",
+     "vacation_over_legal"
+    ],
+    "min_salary": null,
+    "max_salary": null,
+    "published_at": 1794326073,
+    "response_time_in_days": {
+     "min": null,
+     "max": null
+    },
+    "applications_count": 24,
+    "location_regions": {
+     "data": []
+    },
+    "location_tenants": {
+     "data": []
+    },
+    "location_cities": {
+     "data": [
+      {
+       "id": "1",
+       "type": "tenant_city",
+       "attributes": {
+        "name": "Santiago",
+        "country": "Chile"
+       }
+      }
+     ]
+    },
+    "modality": {
+     "data": {
+      "id": "1",
+      "type": "modality",
+      "attributes": {
+       "name": "Full time",
+       "locale_key": "full_time"
+      }
+     }
+    },
+    "seniority": {
+     "data": {
+      "id": "4",
+      "type": "seniority",
+      "attributes": {
+       "name": "Senior",
+       "locale_key": "senior"
+      }
+     }
+    },
+    "tags": {
+     "data": [
+      {
+       "id": 364,
+       "type": "tag"
+      },
+      {
+       "id": 907,
+       "type": "tag"
+      },
+      {
+       "id": 4888,
+       "type": "tag"
+      },
+      {
+       "id": 7651,
+       "type": "tag"
+      },
+      {
+       "id": 9308,
+       "type": "tag"
+      },
+      {
+       "id": 37441,
+       "type": "tag"
+      },
+      {
+       "id": 44146,
+       "type": "tag"
+      }
+     ]
+    },
+    "company": {
+     "data": {
+      "id": "cumplo",
+      "type": "company",
+      "attributes": {
+       "name": "Cumplo",
+       "description": "Conectamos a pequeñas y medianas empresas que necesitan financiamiento con inversionistas e instituciones que estén disp",
+       "long_description": "<p>Cumplo es una plataforma que conecta a empresas chilenas que buscan crecer con personas dispuestas a invertir en sus ",
+       "projects": "<p>Liderarás la definición e implementación de la arquitectura tecnológica para impulsar el crecimiento sostenible del n",
+       "benefits": "<ul><li>Personal Days: Día libre por cumpleaños y día libre por mudanza.</li><li>3 días extra de vacaciones</li><li>Moda",
+       "web": "http://www.cumplo.cl",
+       "twitter": "",
+       "github": "",
+       "facebook": "",
+       "angellist": "",
+       "country": "CL",
+       "response_time_in_days": {
+        "min": 14,
+        "max": 26
+       },
+       "logo": "https://getonbrd-prod.s3.amazonaws.com/uploads/users/logo/16082/Isotipo.png"
+      }
+     }
+    }
+   },
+   "links": {
+    "public_url": "https://www.getonbrd.com/jobs/head-of-cybersecurity-cumplo-santiago"
+   }
+  }
+ ],
+ "meta": {
+  "page": 1,
+  "per_page": 100,
+  "total_pages": 1
+ }
+}

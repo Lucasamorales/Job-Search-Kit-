@@ -1,0 +1,166 @@
+{
+  "comments": "trimmed fixture",
+  "updatedAt": 1794315610,
+  "offset": 0,
+  "limit": 20,
+  "totalCount": 308,
+  "jobs": [
+    {
+      "title": "Aerodynamics Expert (MSc. or PhD)",
+      "excerpt": "Aerodynamics Expert (MSc.  or PhD)Pay: $80–$120/hour Location: Global, fully remote Job Type: Contractor (~15 hours per week) Schedule: Flexible—you can choose ",
+      "companyName": "micro1",
+      "companySlug": "micro1",
+      "companyLogo": "https://cdn-images.himalayas.app/91oa56akgt3qjqc1nh3uoruub40c",
+      "employmentType": "Contractor",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "hourly",
+      "seniority": [
+        "Senior"
+      ],
+      "currency": "USD",
+      "locationRestrictions": [],
+      "timezoneRestrictions": [
+        -11,
+        -10,
+        -9.5,
+        -9,
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3.5,
+        -3,
+        -2,
+        -1,
+        0,
+        1,
+        2,
+        3,
+        3.5,
+        4,
+        4.5,
+        5,
+        5.5,
+        5.75,
+        6,
+        6.5,
+        7,
+        8,
+        8.75,
+        9,
+        9.5,
+        10,
+        10.5,
+        11,
+        12,
+        12.75,
+        13,
+        14
+      ],
+      "categories": [
+        "Aerodynamics-Specialist",
+        "Aerodynamics-Engineer",
+        "Aerothermodynamics-Consultant",
+        "Computational-Fluid-Dynamics-Specialist",
+        "Fluid-Dynamics-Scientist",
+        "Computational-Fluid-Dynamics-Engineer"
+      ],
+      "parentCategories": [],
+      "description": "<h3>Aerodynamics Expert (MSc. or PhD)</h3><p><strong>Pay:</strong> $80–$120/hour</p><p><strong>Location:</strong> Global, fully remote</p><p><strong>Job Type:</strong> Contractor (~15 hours per week)</p><p><strong>Schedule:</strong> Flexible—you can choose the hours and days you work, including weekends if desired</p><p>We are looking for a highly skilled <strong>Aerodynamics Expert</strong> to contribute to an AI training project involving computational fluid dynamics, aerodynamic analysis, engineering simulation, and Python.</p><p>The work involves creating, solving, reviewing, and validatin</p>",
+      "pubDate": 1794315610,
+      "expiryDate": 1797378763,
+      "applicationLink": "https://himalayas.app/companies/micro1/jobs/aerodynamics-expert-msc-or-phd?utm_source=api",
+      "guid": "https://himalayas.app/companies/micro1/jobs/aerodynamics-expert-msc-or-phd"
+    },
+    {
+      "title": "Senior Deployed AI Engineer (Gemini) (PCS933)",
+      "excerpt": "💼 Senior Deployed AI Engineer (Gemini) 🌎 Peru, Argentina, Brazil🏠 Remote About Our ClientOur client is a global data and AI consulting firm serving enterpris",
+      "companyName": "Hire Overseas",
+      "companySlug": "hire-overseas",
+      "companyLogo": "https://cdn-images.himalayas.app/bhvmqhckhgra5leyvz0r9eeruyue",
+      "employmentType": "Full Time",
+      "minSalary": null,
+      "maxSalary": null,
+      "salaryPeriod": "annual",
+      "seniority": [
+        "Senior"
+      ],
+      "currency": null,
+      "locationRestrictions": [
+        "Argentina",
+        "Brazil",
+        "Peru"
+      ],
+      "timezoneRestrictions": [
+        -5,
+        -4,
+        -3,
+        -2
+      ],
+      "categories": [
+        "Deployed-Engineer",
+        "AI-Engineer",
+        "Machine-Learning-Engineer",
+        "Data-Engineer",
+        "Full-Stack-Engineer"
+      ],
+      "parentCategories": [
+        "Data Science",
+        "Developer"
+      ],
+      "description": "<p><strong>💼 Senior Deployed AI Engineer (Gemini)</strong></p><h3><strong>🌎 Peru, Argentina, Brazil</strong></h3><p><strong>🏠 Remote</strong></p><h3>About Our Client</h3><p>Our client is a global data and AI consulting firm serving enterprise clients across multiple industries, including FMCG, financial services, healthcare, manufacturing, and the public sector, with a team of data and AI experts spread across 20+ countries.</p><h3>About the Role</h3><p>We're looking for a <strong>Senior Deployed AI Engineer</strong> specialized in Gemini Enterprise and the Google AI stack to design, build,</p>",
+      "pubDate": 1794187126,
+      "expiryDate": 1799371126,
+      "applicationLink": "https://himalayas.app/companies/hire-overseas/jobs/senior-deployed-ai-engineer-gemini-pcs933?utm_source=api",
+      "guid": "https://himalayas.app/companies/hire-overseas/jobs/senior-deployed-ai-engineer-gemini-pcs933"
+    },
+    {
+      "title": "Senior Full Stack Developer – Frontend Oriented (LATAM)",
+      "excerpt": "See something that should exist?  Build it.  See a better way?",
+      "companyName": "Terrific",
+      "companySlug": "terrific",
+      "companyLogo": "https://cdn-images.himalayas.app/nkg9urryd5tbaezg1z5do3dlkbl9",
+      "employmentType": "Contractor",
+      "minSalary": 2000,
+      "maxSalary": 3000,
+      "salaryPeriod": "monthly",
+      "seniority": [
+        "Senior"
+      ],
+      "currency": "USD",
+      "locationRestrictions": [
+        "Argentina",
+        "Brazil",
+        "Chile",
+        "Colombia",
+        "Mexico",
+        "Nicaragua"
+      ],
+      "timezoneRestrictions": [
+        -8,
+        -7,
+        -6,
+        -5,
+        -4,
+        -3,
+        -2
+      ],
+      "categories": [
+        "Full-Stack-Developer",
+        "Front-End-Developer",
+        "Full-Stack-Engineer",
+        "Web-Developer"
+      ],
+      "parentCategories": [
+        "Developer"
+      ],
+      "description": "<p><strong>See something that should exist? Build it.<br>See a better way? Do it.</strong></p><p>At <strong><a href=\"https://himalayas.app/companies/terrific\">Terrific</a></strong>, every role directly impacts how we grow from product to revenue to customer experience. We’re building the next generation of social commerce through live shopping powered by real-time data and AI.</p><p>And we believe customer data should belong to the brands who earn it — not third-party platforms.</p><div>\n<h3>About <a href=\"https://himalayas.app/companies/terrific\">Terrific</a>\n</h3>\n<p></p>",
+      "pubDate": 1794058127,
+      "expiryDate": 1799242126,
+      "applicationLink": "https://himalayas.app/companies/terrific/jobs/senior-full-stack-developer-frontend-oriented-latam?utm_source=api",
+      "guid": "https://himalayas.app/companies/terrific/jobs/senior-full-stack-developer-frontend-oriented-latam"
+    }
+  ]
+}

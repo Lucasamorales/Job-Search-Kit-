@@ -17,7 +17,12 @@ def test_missing_packages_are_named_with_the_fix(
     def without_uvicorn(name: str, package: str | None = None) -> object:
         return None if name == "uvicorn" else real(name, package)
 
+    def must_not_serve(*_args: object) -> None:
+        raise AssertionError("the server started although a package is missing")
+
     monkeypatch.setattr(importlib.util, "find_spec", without_uvicorn)
+    monkeypatch.setattr("app.serving.serve", must_not_serve)
+    monkeypatch.setenv("JOBKIT_UI_PORT", "0")
     assert entry.main(["--no-browser"]) == 1
     err = capsys.readouterr().err
     assert "uvicorn" in err

@@ -79,6 +79,10 @@ def _sheet_rows(cfg: dict[str, Any]) -> list[dict[str, Any]]:
     try:
         wb = openpyxl.load_workbook(path, read_only=False)
     except PermissionError:
+        print(
+            json.dumps({"warning": f"{path.name} is open; rows added by hand there are not checked"}),
+            file=sys.stderr,
+        )
         return []
     try:
         return tracker.read_marks(wb)[2]

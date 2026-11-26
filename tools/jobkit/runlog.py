@@ -5,11 +5,14 @@ from __future__ import annotations
 import datetime as dt
 import hashlib
 import json
+import logging
 from pathlib import Path
 from typing import Any
 
 from . import root
 from .io_util import atomic_write_json, runs_dir
+
+log = logging.getLogger(__name__)
 
 
 def state_path() -> Path:
@@ -32,8 +35,8 @@ def _state() -> dict[str, Any]:
             data = json.loads(state_path().read_text(encoding="utf-8"))
             if isinstance(data, dict):
                 return data
-        except ValueError:
-            pass
+        except ValueError as exc:
+            log.warning("runs/state.json is unreadable, starting a fresh one: %s", exc)
     return {"current_run": None, "last_ok_run": None, "gmail": {"last_checked": None, "seen_ids": []}}
 
 
@@ -102,7 +105,8 @@ def recent(n: int = 7) -> list[dict[str, Any]]:
     for p in sorted(runs_dir().glob("20*.json"), reverse=True)[:n]:
         try:
             out.append(json.loads(p.read_text(encoding="utf-8")))
-        except ValueError:
+        except ValueError as exc:
+            log.warning("skipped unreadable run record %s: %s", p.name, exc)
             continue
     return out
 

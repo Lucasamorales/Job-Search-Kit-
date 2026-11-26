@@ -1,0 +1,18 @@
+Job Search Kit
+
+This project is built on, and includes, AI Job Search
+(https://github.com/ai-job-search-dev/ai-job-search), Copyright (c) 2026 Mads Lorentzen,
+and portal skills from community-portals
+(https://github.com/ai-job-search-dev/community-portals), Copyright (c) 2026 Mads Lorentzen and
+the community-portals contributors. Both are released under the MIT License; the full text is in
+LICENSE.
+
+Upstream code is kept as close to the original as possible so updates can be merged. Files added by
+this kit: .claude/commands/daily-run.md, .claude/commands/preferences.md, tools/pipeline.py,
+tools/doctor.py, tools/jobkit/, config/, scripts/, the .bat launchers, templates/cv/harvard-one-page/,
+the getonbrd, himalayas, weworkremotely, remoteok, remotive and startupsargentina portal skills under
+.agents/skills/, tests/test_jobkit_*.py, README.md and NOTICE. Upstream's README is kept as FRAMEWORK.md.
+Small changes to upstream files: .claude/settings.json and tools/security_guards.py (permissions for the
+added tools and the read-only email rule), .claude/commands/setup.md (continues into /preferences),
+.gitignore (profile/ and runs/), CLAUDE.md (the kit's commands), two README tests (pointed at FRAMEWORK.md),
+and the removal of upstream's release, funding and pull-request templates.

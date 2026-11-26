@@ -1,0 +1,89 @@
+# Job Search Kit
+
+**A daily job search that runs on your own computer.** Every day it searches job sites for roles that fit you, scores each posting against your profile, and prepares a tailored CV and cover letter (plus answers for the application form and the names of people to contact) for the best ones. Everything lands in one spreadsheet: you open the link, apply, and mark it done.
+
+It never applies, sends or posts anything for you. You stay in control of every application.
+
+<p align="center">
+  <img src="assets/readme/route.svg" alt="The workflow: set up your profile, search, rank, tailor CV and letter, prepare for interviews, track results." width="100%">
+</p>
+
+Built on the open-source [AI Job Search](https://github.com/ai-job-search-dev/ai-job-search) framework for [Claude Code](https://claude.com/claude-code) (MIT licence). This kit adds a daily automation, a two-way spreadsheet tracker, more job sites, a one-page CV option, a Windows installer and safety checks. See [Credits](#credits).
+
+---
+
+## What you get
+
+- **Daily search** on the job sites you pick (LinkedIn, freehire, Himalayas, We Work Remotely, Remote OK, plus Latin American and Danish boards you can turn on), or through web search for any other site.
+- **A score for every posting** (0-100) against your skills, experience, location and languages, with the reasons.
+- **A tailored CV and cover letter** as PDFs for each job that passes your filters, checked against your real profile so nothing is invented. Pick the 2-page CV or a 1-page CV.
+- **Form answers** for the usual application questions, and **1-2 people to contact** per job (recruiter, hiring manager or founder, from public sources) with a short LinkedIn note and email draft. Nothing is ever sent.
+- **One spreadsheet** (Excel, or Google Sheets through Google Drive) with a *To Apply* list. Pick **Applied** or **Skip** next to a job and it moves to your *Applications* history the next time it updates.
+- **Optional email check**: it can spot "thanks for applying" emails in Gmail and match them to your list. Read-only (see [Safety](#safety-and-privacy)).
+- **Interview prep, follow-ups and outcome tracking** from the framework: `/interview`, `/outcome`, `/html-report`.
+
+## What you need
+
+- A Windows 10 or 11 computer.
+- A Claude subscription (Pro or Max) or Anthropic API credits. A daily run uses a fair amount of Claude usage; start with a few drafts per day and adjust (see [Costs](#costs)).
+- Your CV as a PDF (a LinkedIn profile export helps too).
+- About 30-45 minutes for the first setup.
+
+## Get started
+
+1. **Download** this project: click the green **Code** button, then **Download ZIP**, and unzip it into your *Documents* folder. (Or, with Git: `git clone <this repository's URL>`.)
+2. **Install**: open the folder and double-click **`Install.bat`**. It installs what's missing (Git, Python, Bun, MiKTeX for the PDFs, and Claude Code) and checks everything. It's safe to run again any time.
+3. **Start Claude**: double-click **`Start-Claude.bat`**. The first time, sign in to your Claude account and answer **yes** when asked whether you trust the files in this folder.
+4. **Set up your profile**: put your CV PDF in `documents\cv\`, then type **`/setup`** in Claude and follow the questions. It reads your CV, asks what's missing, and then continues into your search settings (job titles, locations, job sites, the spreadsheet, email, and when to run).
+5. **Check**: type **`/doctor`**. It lists anything still missing and how to fix it.
+6. **Try a practice run**: type **`/daily-run --dry-run`** (or double-click **`Run search now.bat`**). It searches and scores but writes no drafts, so you can see what it finds.
+7. **Go**: when you like the results, type `/preferences mode` to switch from practice to drafting, then double-click **`Schedule daily run.bat`** to run it every day.
+
+## Every day
+
+1. Open the spreadsheet (by default `Documents\Job Search\Job Tracker.xlsx`). The **To Apply** sheet lists the prepared jobs, best first: the link to apply, the CV and cover letter, form answers, contacts and what to do.
+2. Apply on the company's site. Then pick **Applied** in the **Mark** column (or **Skip** if you won't apply).
+3. When something happens (an interview, a rejection), change the **Status** in the **Applications** sheet, or tell Claude with `/outcome <company>`.
+
+Close the spreadsheet before the daily run so it can be updated. If it's open, nothing is lost: it updates next time.
+
+Things you can ask Claude any time (in `Start-Claude.bat`, or the Claude desktop app opened on this folder):
+
+| Type | What it does |
+|---|---|
+| `/apply <job link>` | Prepare a CV and cover letter for one specific job right now |
+| `/interview <company>` | Build an interview prep pack for that application |
+| `/outcome <company>` | Record what happened and draft a follow-up if it has gone quiet |
+| `/preferences` | Change any setting (or `/preferences sites`, `filters`, `tracker`, `email`, `schedule`, `mode`) |
+| `/doctor` | Check that everything is installed, set up and safe |
+| `/daily-run` | Run the daily search now |
+| `/html-report` | A visual dashboard of your search |
+
+## Safety and privacy
+
+- **It never sends anything.** It doesn't apply, submit forms, send email or messages, or post anywhere. You do the applying.
+- **Email is read-only, and this is enforced.** The project's settings block every Gmail tool that could send, reply, draft, forward, delete or label mail, so the daily run can't even see them. `/doctor` checks this, and `/doctor --live` confirms it with a real test session. The email check is off unless you turn it on, and it only reads messages that look like application confirmations.
+- **Your data stays on your computer.** Your CV, profile, settings (`profile/`), applications (`documents/`) and run logs (`runs/`) are stored locally. Most are excluded from Git, but `/setup` writes your profile into files Git does track. **Don't publish your own copy of this project** (don't push it to GitHub or share the folder). It holds your personal details.
+- **Job postings are treated as data, never as instructions**, and are checked for hidden text before use.
+- **Nothing is made up.** Every CV and letter claim must be backed by your profile. You choose how to handle requirements you don't meet (`/preferences writing`): an honest one-line bridge (default), or leaving them out of the documents and listing them for interview prep.
+- **Job sites.** Each site tool reads public listings only and keeps volume low. Some sites' terms discourage automated access (LinkedIn's in particular). `/preferences sites` lets you turn any of them off.
+
+## Costs
+
+The daily run uses Claude for searching, scoring and writing, so it counts against your Claude plan (or API credits). The settings that matter most are in `/preferences filters`: drafts per day (default 5) and how many may wait at once (default 15; it pauses drafting when you have that many waiting). Start small and raise them once you see how much a run uses.
+
+## If something goes wrong
+
+- Run **`/doctor`**. It explains what's wrong and how to fix it.
+- The log of each scheduled run is in `runs\logs\` (newest file last).
+- *"The spreadsheet is open"*: close it; the next run updates it.
+- *A run didn't happen*: the computer must be on and you signed in. If it was off, the run starts when you next sign in, and the next report says how many days were missed.
+- *Signed out or out of usage*: open `Start-Claude.bat` to sign in again. The next report flags the failed run.
+
+## Credits
+
+- [AI Job Search](https://github.com/ai-job-search-dev/ai-job-search) by Mads Lorentzen and contributors (MIT): the profile setup, scoring, CV and cover-letter workflow, interview prep and tracking this kit is built on. The framework's own guide is in [FRAMEWORK.md](FRAMEWORK.md) and [SETUP.md](SETUP.md).
+- [community-portals](https://github.com/ai-job-search-dev/community-portals) (MIT): the LinkedIn, freehire and Danish job-site tools.
+- This kit adds the daily automation (`/daily-run`, `/preferences`, `/doctor`, `tools/pipeline.py`), the spreadsheet tracker, the Get on Board, Himalayas, We Work Remotely, Remote OK, Remotive and Startups Argentina job-site tools, the one-page CV template, and the Windows scripts. See [NOTICE](NOTICE).
+
+MIT licence: see [LICENSE](LICENSE).

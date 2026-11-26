@@ -146,3 +146,10 @@ ATS parsers read the PDF's embedded text layer, not the rendered page. Extract i
 - [ ] Email and phone appear as **literal text** in the extraction (icon-glyph noise like `MOBILE-ALT`/`Envelope` is harmless, but a contact detail carried only by an icon or hyperlink is invisible to ATS)
 - [ ] Reading order of the extracted text matches the visual order (single-column stock template is safe; multi-column custom templates are where this breaks)
 - [ ] Posting keywords covered or honestly absent - synonym-only matches tightened to the posting's exact term where truthfully applicable (hard keywords only, per `10-echo-traps.md`), keywords the profile genuinely supports added to experience bullets, genuine gaps left visible and **never stuffed**
+
+## Job Search Kit (daily automation)
+
+This workspace also runs a daily search: `/daily-run` (search, score, draft, update the tracker; `--dry-run` for a practice run), `/preferences` (all settings, stored in `profile/config.yaml`), `/doctor` (checks). The helper is `python tools/pipeline.py` (on Windows always `python`, not `python3`). Rules that always apply here:
+- Never send, submit, post or message anything on the user's behalf, and never draft emails in Gmail. The user applies and writes to people themselves.
+- Email (Gmail) is read-only and only used by `/daily-run` when `email.enabled` is true in the settings.
+- To mark an application, use `python tools/pipeline.py mark <id> <status>` or the tracker's Mark column; never edit the spreadsheet by hand from Claude.

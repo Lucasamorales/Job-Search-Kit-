@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Applications</h1>
+<p class="muted">Everything prepared or sent. Change the status when something happens.</p>
+
+{% if problems %}
+<section class="panel warnbox"><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></section>
+{% endif %}
+
+{% if not jobs %}
+<section class="panel empty">
+  <p><strong>No applications yet.</strong></p>
+  <p>Prepared jobs appear here after the first daily run.</p>
+</section>
+{% else %}
+<table>
+  <thead><tr><th>Job</th><th>Score</th><th>Status</th><th>Applied on</th><th>Apply via</th><th>Change status</th></tr></thead>
+  <tbody>
+  {% for job in jobs %}
+    <tr data-job="{{ job.id }}">
+      <td><a href="/jobs/{{ job.id }}"><strong>{{ job.company }}</strong></a><br>{{ job.role }}</td>
+      <td class="score">{{ job.score if job.score is not none else '–' }}</td>
+      <td><span class="badge {{ {'interview': 'ok', 'offer': 'ok', 'applied': '', 'drafted': 'warn', 'rejected': 'bad'}.get(job.status, '') }}">{{ job.status_label }}</span></td>
+      <td>{{ job.applied_on or '–' }}</td>
+      <td>{{ job.apply_via or '–' }}</td>
+      <td>
+        <form method="post" action="/jobs/{{ job.id }}/status" class="actions">
+          <label class="visually-hidden" for="status-{{ job.id }}">New status for {{ job.company }}</label>
+          <select id="status-{{ job.id }}" name="status" required>
+            {% if job.status not in choices %}<option value="" selected disabled>Choose…</option>{% endif %}
+            {% for choice in choices %}
+              <option value="{{ choice }}"{% if choice == job.status %} selected{% endif %}>{{ labels[choice] }}</option>
+            {% endfor %}
+          </select>
+          <button>Save</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

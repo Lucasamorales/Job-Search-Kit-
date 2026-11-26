@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block content %}
+<p class="small"><a href="{{ '/to-apply' if job.status == 'drafted' else '/applications' }}">← Back</a></p>
+<h1>{{ job.company }} · {{ job.role }}</h1>
+<p><span class="badge {{ 'warn' if job.status == 'drafted' else '' }}">{{ job.status_label }}</span>
+  {% if job.score is not none %}<span class="badge">score {{ job.score }}</span>{% endif %}</p>
+
+<div class="detail">
+  <section class="panel">
+    <h2>What to do</h2>
+    <p>{{ job.what_to_do }}</p>
+    {% if job.blockers %}
+      <ul>{% for b in job.blockers %}<li>{{ b }}</li>{% endfor %}</ul>
+    {% endif %}
+    {% if job.status == 'drafted' %}
+    <form method="post" action="/jobs/{{ job.id }}/mark" class="actions">
+      <input type="hidden" name="back" value="job">
+      <button class="primary" name="status" value="applied">I applied</button>
+      <button name="status" value="skipped">Skip this one</button>
+    </form>
+    {% endif %}
+  </section>
+
+  <section class="panel">
+    <h2>Details</h2>
+    <dl class="kv">
+      <dt>Apply via</dt><dd>{{ job.apply_via or '–' }}{% if job.needs_account %} (account needed){% endif %}</dd>
+      <dt>Pay</dt><dd>{{ job.pay or 'not stated' }}</dd>
+      <dt>Prepared</dt><dd>{{ job.drafted or '–' }}</dd>
+      <dt>Applied on</dt><dd>{{ job.applied_on or '–' }}</dd>
+      {% if job.duplicate_of %}<dt>Duplicate of</dt><dd>{{ job.duplicate_of }}</dd>{% endif %}
+    </dl>
+    <p class="links">
+      {% if job.link %}<a href="{{ job.link }}" target="_blank" rel="noopener noreferrer">Open posting</a>{% endif %}
+      {% set cv = file_href(job.cv_pdf) %}{% if cv %}<a href="{{ cv }}" target="_blank">CV</a>{% endif %}
+      {% set letter = file_href(job.cover_pdf) %}{% if letter %}<a href="{{ letter }}" target="_blank">Cover letter</a>{% endif %}
+      {% set answers = file_href(job.answers_file) %}{% if answers %}<a href="{{ answers }}" target="_blank">Form answers</a>{% endif %}
+    </p>
+  </section>
+</div>
+
+{% if job.gaps %}
+<section class="panel">
+  <h2>Prepare for the interview</h2>
+  <p class="muted small">The posting asks for these and your profile does not show them yet.</p>
+  <ul>{% for g in job.gaps %}<li>{{ g }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<h2>People to contact</h2>
+{% if job.contacts %}
+<table>
+  <thead><tr><th>Name</th><th>Role</th><th>Email</th><th>LinkedIn</th><th>Found on</th></tr></thead>
+  <tbody>
+  {% for c in job.contacts %}
+    <tr>
+      <td>{{ c.name or '–' }}</td>
+      <td>{{ c.title or '–' }}</td>
+      <td>{{ c.email or '–' }}{% if c.email and c.email_guessed %} <span class="badge warn">guessed, verify</span>{% endif %}</td>
+      <td>{% if c.linkedin %}<a href="{{ c.linkedin }}" target="_blank" rel="noopener noreferrer">Profile</a>{% else %}–{% endif %}</td>
+      <td class="small">{{ c.source or '–' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No contacts found for this job.</p>
+{% endif %}
+
+<h2>Message drafts</h2>
+{% if outreach %}
+<p class="muted small">Drafts only: nothing has been sent. Copy, adjust and send them yourself if you want.</p>
+<pre class="draft">{{ outreach }}</pre>
+{% else %}
+<p class="muted">No message drafts for this job.</p>
+{% endif %}
+{% endblock %}

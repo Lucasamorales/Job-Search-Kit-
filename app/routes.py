@@ -6,7 +6,7 @@ import logging
 from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, HTTPException, Request
-from fastapi.responses import HTMLResponse, RedirectResponse
+from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
 from jobkit import store
 from jobkit.io_util import LockedError
 
@@ -93,3 +93,70 @@ async def mark(
     log.info("job marked", extra=result)
     target = f"/jobs/{job_id}" if back == "job" else "/to-apply"
     return RedirectResponse(f"{target}?notice=marked&job={job_id}&to={result['to']}", status_code=303)
+
+
+StatusChoice = Literal["applied", "interview", "offer", "rejected", "withdrawn", "skipped"]
+
+
+@router.get("/applications", response_class=HTMLResponse)
+async def applications(request: Request) -> HTMLResponse:
+    jobs = data.load_jobs()
+    order = {"interview": 0, "offer": 0, "applied": 1, "drafted": 2}
+    listed = sorted(jobs.jobs, key=lambda j: (order.get(j.status, 3), -(j.score or 0)))
+    return page(
+        request,
+        "applications.html",
+        "Applications",
+        "applications",
+        jobs=listed,
+        problems=jobs.problems,
+        choices=data.EDITABLE_STATUSES,
+        labels=data.STATUS_LABELS,
+    )
+
+
+@router.post("/jobs/{job_id}/status")
+async def change_status(job_id: str, status: Annotated[StatusChoice, Form()]) -> RedirectResponse:
+    try:
+        result = store.mark_job(job_id, status)
+    except store.MarkError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    except LockedError:
+        log.warning("status change refused: records locked", extra={"job": job_id})
+        return RedirectResponse("/applications?notice=busy", status_code=303)
+    log.info("job status changed", extra=result)
+    return RedirectResponse(f"/applications?notice=marked&job={job_id}&to={result['to']}", status_code=303)
+
+
+@router.get("/jobs/{job_id}", response_class=HTMLResponse)
+async def job_detail(request: Request, job_id: str) -> HTMLResponse:
+    job = data.get_job(job_id)
+    if job is None:
+        raise HTTPException(
+            status_code=404, detail="That application does not exist (it may have been removed)."
+        )
+    return page(
+        request,
+        "job.html",
+        f"{job.company} · {job.role}",
+        "to-apply" if job.status == "drafted" else "applications",
+        job=job,
+        outreach=data.outreach_text(job),
+    )
+
+
+@router.get("/files/{relative:path}")
+async def serve_file(relative: str) -> FileResponse:
+    path = data.resolve_file(relative)
+    if path is None:
+        log.warning("file refused", extra={"requested": relative})
+        raise HTTPException(status_code=404, detail="That file is not available.")
+    media = data.ALLOWED_FILE_TYPES[path.suffix.lower()]
+    if media.startswith("text/"):
+        media += "; charset=utf-8"
+    return FileResponse(
+        path,
+        media_type=media,
+        content_disposition_type="inline",
+        headers={"X-Content-Type-Options": "nosniff"},
+    )

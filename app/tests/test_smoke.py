@@ -26,4 +26,12 @@ def test_main_flow(page: Page, live_url: str) -> None:
     row.get_by_role("button", name="Applied").click()
     expect(page.get_by_role("status")).to_have_text("Initech · Data Analyst marked Applied.")
     expect(page.locator('tr[data-job="initech_data_analyst"]')).to_have_count(0)
+
+    page.get_by_role("link", name="Applications", exact=True).click()
+    applied_row = page.locator('tr[data-job="initech_data_analyst"]')
+    expect(applied_row.locator(".badge")).to_have_text("Applied")
+
+    applied_row.get_by_role("link", name="Initech").click()
+    expect(page.get_by_role("heading", name="Initech · Data Analyst")).to_be_visible()
+    expect(page.get_by_text("Ana Example")).to_be_visible()
     assert errors == []

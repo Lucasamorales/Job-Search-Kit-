@@ -91,3 +91,10 @@ a.card:hover { border-color: var(--accent); }
 .toplist li { display: flex; gap: .75rem; align-items: baseline; padding: .4rem 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
 .toplist .score { min-width: 2.2rem; }
 code { background: #eef1f6; padding: .05rem .3rem; border-radius: 4px; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.detail { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1rem 0; }
+@media (max-width: 800px) { .detail { grid-template-columns: 1fr; } }
+.detail h2 { margin-top: 0; }
+pre.draft { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; white-space: pre-wrap; font: inherit; }
+main > section.panel + section.panel, .detail + section.panel { margin-top: 1rem; }
+.panel > h2:first-child { margin-top: 0; }

@@ -30,6 +30,7 @@ templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.globals["nav_items"] = [
     ("overview", "Overview", "/"),
     ("to-apply", "To Apply", "/to-apply"),
+    ("applications", "Applications", "/applications"),
 ]
 
 Handler = Callable[[Request], Awaitable[Response]]

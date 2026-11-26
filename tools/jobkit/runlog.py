@@ -1,15 +1,21 @@
 """Run log (runs/<date>-<time>.json), missed-day detection, Gmail sync state, rules hash."""
+
 from __future__ import annotations
 
 import datetime as dt
 import hashlib
 import json
 from pathlib import Path
+from typing import Any
 
-from . import ROOT
-from .io_util import RUNS_DIR, atomic_write_json
+from . import root
+from .io_util import atomic_write_json, runs_dir
 
-STATE_PATH = RUNS_DIR / "state.json"
+
+def state_path() -> Path:
+    return runs_dir() / "state.json"
+
+
 RULE_FILES = [
     "profile/config.yaml",
     ".claude/skills/job-application-assistant/01-candidate-profile.md",
@@ -20,20 +26,22 @@ RULE_FILES = [
 ]
 
 
-def _state() -> dict:
-    if STATE_PATH.exists():
+def _state() -> dict[str, Any]:
+    if state_path().exists():
         try:
-            return json.loads(STATE_PATH.read_text(encoding="utf-8"))
+            data = json.loads(state_path().read_text(encoding="utf-8"))
+            if isinstance(data, dict):
+                return data
         except ValueError:
             pass
     return {"current_run": None, "last_ok_run": None, "gmail": {"last_checked": None, "seen_ids": []}}
 
 
-def _save_state(state: dict) -> None:
-    atomic_write_json(STATE_PATH, state)
+def _save_state(state: dict[str, Any]) -> None:
+    atomic_write_json(state_path(), state)
 
 
-def start(mode: str) -> dict:
+def start(mode: str) -> dict[str, Any]:
     """Open a run. Returns what the run needs to know: last good run, missed days, Gmail lookback."""
     state = _state()
     now = dt.datetime.now()
@@ -46,23 +54,41 @@ def start(mode: str) -> dict:
         missed = max(gap - 1, 0)
     state["current_run"] = {"id": run_id, "started": now.isoformat(timespec="seconds"), "mode": mode}
     _save_state(state)
-    record = {"id": run_id, "started": now.isoformat(timespec="seconds"), "mode": mode, "status": "running",
-              "previous_unfinished": unfinished, "missed_days": missed}
-    atomic_write_json(RUNS_DIR / f"{run_id}.json", record)
-    gmail_since = (state.get("gmail") or {}).get("last_checked") or (now.date() - dt.timedelta(days=7)).isoformat()
-    return {"run_id": run_id, "last_ok_run": last_ok, "missed_days": missed,
-            "previous_run_unfinished": unfinished, "gmail_since": gmail_since[:10]}
+    record = {
+        "id": run_id,
+        "started": now.isoformat(timespec="seconds"),
+        "mode": mode,
+        "status": "running",
+        "previous_unfinished": unfinished,
+        "missed_days": missed,
+    }
+    atomic_write_json(runs_dir() / f"{run_id}.json", record)
+    gmail_since = (state.get("gmail") or {}).get("last_checked") or (
+        now.date() - dt.timedelta(days=7)
+    ).isoformat()
+    return {
+        "run_id": run_id,
+        "last_ok_run": last_ok,
+        "missed_days": missed,
+        "previous_run_unfinished": unfinished,
+        "gmail_since": gmail_since[:10],
+    }
 
 
-def finish(status: str, summary: dict | None = None) -> dict:
+def finish(status: str, summary: dict[str, Any] | None = None) -> dict[str, Any]:
     state = _state()
     cur = state.get("current_run")
     if not cur:
         raise ValueError("no run is open; call `run start` first")
-    path = RUNS_DIR / f"{cur['id']}.json"
+    path = runs_dir() / f"{cur['id']}.json"
     record = json.loads(path.read_text(encoding="utf-8")) if path.exists() else dict(cur)
-    record.update({"status": status, "finished": dt.datetime.now().isoformat(timespec="seconds"),
-                   "summary": summary or {}})
+    record.update(
+        {
+            "status": status,
+            "finished": dt.datetime.now().isoformat(timespec="seconds"),
+            "summary": summary or {},
+        }
+    )
     atomic_write_json(path, record)
     state["current_run"] = None
     if status == "ok":
@@ -71,9 +97,9 @@ def finish(status: str, summary: dict | None = None) -> dict:
     return record
 
 
-def recent(n: int = 7) -> list[dict]:
+def recent(n: int = 7) -> list[dict[str, Any]]:
     out = []
-    for p in sorted(RUNS_DIR.glob("20*.json"), reverse=True)[:n]:
+    for p in sorted(runs_dir().glob("20*.json"), reverse=True)[:n]:
         try:
             out.append(json.loads(p.read_text(encoding="utf-8")))
         except ValueError:
@@ -81,7 +107,7 @@ def recent(n: int = 7) -> list[dict]:
     return out
 
 
-def gmail_seen(ids: list[str], checked_on: str | None = None) -> dict:
+def gmail_seen(ids: list[str], checked_on: str | None = None) -> dict[str, Any]:
     state = _state()
     g = state.setdefault("gmail", {"last_checked": None, "seen_ids": []})
     seen = list(dict.fromkeys((g.get("seen_ids") or []) + [i for i in ids if i]))[-2000:]
@@ -96,10 +122,13 @@ def gmail_is_seen(message_id: str) -> bool:
 
 
 def rules_hash() -> str:
-    """Changes whenever the settings or the profile/writing rules change (Step 0b re-checks drafts only then)."""
+    """Fingerprint of the settings and the profile/writing rules.
+
+    /daily-run Step 3 re-checks waiting drafts only when this changes.
+    """
     h = hashlib.sha256()
     for rel in RULE_FILES:
-        p = ROOT / rel
+        p = root() / rel
         h.update(rel.encode())
         h.update(p.read_bytes() if p.exists() else b"-")
     return h.hexdigest()[:16]

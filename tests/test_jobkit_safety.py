@@ -3,6 +3,7 @@
 Verified live (headless Claude Code, auto mode): a denied MCP tool is removed from the session's
 tool list entirely, and a denied server (e.g. mcp__claude_ai_Google_Calendar) removes all its tools.
 """
+
 import json
 import sys
 import unittest
@@ -19,7 +20,11 @@ class EmailRail(unittest.TestCase):
         self.assertEqual([], safety.check_settings())
 
     def test_send_and_draft_are_denied_by_exact_name(self):
-        deny = set(json.loads((REPO / ".claude" / "settings.json").read_text(encoding="utf-8"))["permissions"]["deny"])
+        deny = set(
+            json.loads((REPO / ".claude" / "settings.json").read_text(encoding="utf-8"))["permissions"][
+                "deny"
+            ]
+        )
         for tool in ("send_message", "reply", "forward", "create_draft", "trash_message"):
             self.assertIn(safety.GMAIL_PREFIX + tool, deny)
 

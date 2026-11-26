@@ -4,33 +4,42 @@ Every threshold the daily run uses lives in that one file. Defaults come from
 config/config.example.yaml, so a missing key falls back to the shipped value
 instead of crashing.
 """
+
 from __future__ import annotations
 
 import copy
 import os
 import re
 from pathlib import Path
+from types import ModuleType
 from typing import Any
 
-from . import ROOT
+from . import root
 
-EXAMPLE_PATH = ROOT / "config" / "config.example.yaml"
-CONFIG_PATH = Path(os.environ.get("JOBKIT_CONFIG") or ROOT / "profile" / "config.yaml")
+
+def example_path() -> Path:
+    return root() / "config" / "config.example.yaml"
+
+
+def config_path() -> Path:
+    return Path(os.environ.get("JOBKIT_CONFIG") or root() / "profile" / "config.yaml")
 
 
 class ConfigError(Exception):
     """The config file is missing or holds a value the pipeline cannot use."""
 
 
-def _yaml():
+def _yaml() -> ModuleType:
     try:
-        import yaml  # type: ignore
+        import yaml
     except ImportError as exc:  # pragma: no cover - install step covers it
-        raise ConfigError("PyYAML is not installed. Run the installer again, or: python -m pip install -r requirements.txt") from exc
+        raise ConfigError(
+            "PyYAML is not installed. Run the installer again, or: python -m pip install -r requirements.txt"
+        ) from exc
     return yaml
 
 
-def _merge(base: dict, override: dict) -> dict:
+def _merge(base: dict[str, Any], override: dict[str, Any]) -> dict[str, Any]:
     out = copy.deepcopy(base)
     for key, value in (override or {}).items():
         if isinstance(value, dict) and isinstance(out.get(key), dict):
@@ -40,8 +49,9 @@ def _merge(base: dict, override: dict) -> dict:
     return out
 
 
-def defaults() -> dict:
-    return _yaml().safe_load(EXAMPLE_PATH.read_text(encoding="utf-8")) or {}
+def defaults() -> dict[str, Any]:
+    data = _yaml().safe_load(example_path().read_text(encoding="utf-8"))
+    return data if isinstance(data, dict) else {}
 
 
 CHOICES = {
@@ -57,13 +67,19 @@ CHOICES = {
     ("filters", "pay_floor", "period"): {"month", "year", "hour"},
 }
 NON_NEGATIVE_INTS = [
-    ("filters", "min_score"), ("filters", "company_cooldown_days"), ("filters", "rejection_cooldown_days"),
-    ("volume", "max_drafts_per_run"), ("volume", "max_waiting"), ("volume", "rank_limit"),
-    ("contacts", "max_per_job"), ("tracker", "backups_to_keep"), ("run", "timeout_minutes"),
+    ("filters", "min_score"),
+    ("filters", "company_cooldown_days"),
+    ("filters", "rejection_cooldown_days"),
+    ("volume", "max_drafts_per_run"),
+    ("volume", "max_waiting"),
+    ("volume", "rank_limit"),
+    ("contacts", "max_per_job"),
+    ("tracker", "backups_to_keep"),
+    ("run", "timeout_minutes"),
 ]
 
 
-def _get(cfg: dict, path: tuple) -> Any:
+def _get(cfg: dict[str, Any], path: tuple[str, ...]) -> Any:
     node: Any = cfg
     for key in path:
         if not isinstance(node, dict) or key not in node:
@@ -72,7 +88,7 @@ def _get(cfg: dict, path: tuple) -> Any:
     return node
 
 
-def validate(cfg: dict) -> list[str]:
+def validate(cfg: dict[str, Any]) -> list[str]:
     """Plain-language problems; an empty list means the config is usable."""
     problems: list[str] = []
     if cfg.get("version") != 1:
@@ -108,16 +124,21 @@ def validate(cfg: dict) -> list[str]:
     return problems
 
 
-def load(require_file: bool = True) -> dict:
+def _shown(path: Path) -> Path:
+    return path.relative_to(root()) if path.is_relative_to(root()) else path
+
+
+def load(require_file: bool = True) -> dict[str, Any]:
     """Return the merged config. Raises ConfigError with a plain message."""
     base = defaults()
-    if not CONFIG_PATH.exists():
+    path = config_path()
+    if not path.exists():
         if require_file:
-            raise ConfigError(f"No settings file yet ({CONFIG_PATH.relative_to(ROOT) if CONFIG_PATH.is_relative_to(ROOT) else CONFIG_PATH}). Run /setup first.")
+            raise ConfigError(f"No settings file yet ({_shown(path)}). Run /setup first.")
         cfg = base
     else:
         try:
-            user = _yaml().safe_load(CONFIG_PATH.read_text(encoding="utf-8")) or {}
+            user = _yaml().safe_load(path.read_text(encoding="utf-8")) or {}
         except Exception as exc:
             raise ConfigError(f"profile/config.yaml could not be read: {exc}") from exc
         if not isinstance(user, dict):
@@ -129,6 +150,6 @@ def load(require_file: bool = True) -> dict:
     return cfg
 
 
-def tracker_path(cfg: dict) -> Path:
+def tracker_path(cfg: dict[str, Any]) -> Path:
     raw = os.environ.get("JOBKIT_TRACKER") or cfg["tracker"]["path"]
     return Path(os.path.expandvars(os.path.expanduser(raw)))

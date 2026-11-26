@@ -4,13 +4,14 @@
 (with a heads-up), which is cheap. "must not match": different jobs at the same company.
 Matching one HIDES a real job for good, which is the costly mistake.
 """
+
 import sys
 import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 
-from jobkit.textnorm import folder_name, norm_company, role_tokens, same_company, similar_role  # noqa: E402
+from jobkit.textnorm import folder_name, norm_company, role_tokens, same_company, similar_role
 
 MUST_MATCH = [
     ("Senior AI Engineer", "AI Engineer - Remote"),

@@ -3,8 +3,10 @@
 Nothing here submits anything: the kit prepares documents and you apply yourself.
 This only tells you what to expect when you open the link.
 """
+
 from __future__ import annotations
 
+from typing import Any
 from urllib.parse import urlparse
 
 # host suffix -> (name, needs an account, note)
@@ -54,7 +56,7 @@ SITES: dict[str, tuple[str, bool, str]] = {
 }
 
 
-def route_for(url: str) -> dict:
+def route_for(url: str) -> dict[str, Any]:
     host = (urlparse(url or "").hostname or "").lower()
     host = host[4:] if host.startswith("www.") else host
     for suffix, (name, needs_account, note) in SITES.items():

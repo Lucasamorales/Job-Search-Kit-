@@ -1,4 +1,5 @@
 """Find the programs the kit needs, including where Windows installers put them off PATH."""
+
 from __future__ import annotations
 
 import glob
@@ -7,7 +8,7 @@ import shutil
 from pathlib import Path
 
 LOCAL = Path(os.environ.get("LOCALAPPDATA", ""))
-PROGRAM_FILES = Path(os.environ.get("ProgramFiles", r"C:\Program Files"))
+PROGRAM_FILES = Path(os.environ.get("PROGRAMFILES", r"C:\Program Files"))
 
 CANDIDATES = {
     "bun": [

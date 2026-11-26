@@ -1,0 +1,3 @@
+# Fork-local .gitignore negations reviewed for this kit (see tools/security_guards.py).
+# profile/ holds personal settings and is ignored; only its README is shared.
+!profile/README.md

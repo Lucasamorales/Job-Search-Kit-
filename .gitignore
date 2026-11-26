@@ -121,3 +121,9 @@ company_research/*.json
 
 # Brainstorm mockups (superpowers visual companion) - never ship
 .superpowers/
+
+# Job Search Kit: your settings and learned data (never commit these)
+profile/*
+!profile/README.md
+# Run records, logs and spreadsheet backups
+runs/

@@ -1,0 +1,106 @@
+# Job Search Kit settings.
+#
+# /setup copies this file to profile/config.yaml and fills it in with you.
+# profile/ is never committed to git, so your details stay on your computer.
+# You can also edit profile/config.yaml by hand; run `python tools/pipeline.py config check`
+# afterwards (or /doctor) to make sure it is still valid.
+
+version: 1
+
+# --- About you (used for application form answers; your CV content comes from /setup) ---
+candidate:
+  full_name: ""
+  email: ""
+  phone: ""
+  location: ""                 # e.g. "Lisbon, Portugal"
+  links:
+    linkedin: ""
+    github: ""
+    portfolio: ""
+  work_authorization: ""       # e.g. "EU citizen, no sponsorship needed in the EU"
+  notice_period: ""            # empty = a form that asks for it is left for you to answer
+  pay_expectation:             # empty = a form that asks for it is left for you to answer
+    min: null
+    max: null
+    currency: USD
+    period: month              # month | year | hour
+  english_level: ""            # e.g. "C1", "native"
+
+# --- What to look for ---
+search:
+  roles: []                    # job titles, e.g. ["Data Analyst", "Business Intelligence Analyst"]
+  languages: [en]              # languages you can work in (ISO codes)
+  locations:
+    home_city: ""
+    country: ""
+    remote_ok: true
+    remote_regions: []         # regions a remote job may be restricted to and still fit, e.g. ["worldwide", "europe"]
+    onsite_cities: []          # cities where on-site / hybrid is fine
+    onsite_elsewhere: flag     # skip | flag | ok  (on-site or hybrid in another city of your country)
+    relocation: skip           # skip | flag | ok  (jobs that need you to move abroad)
+
+# --- Which jobs get a tailored CV and cover letter ---
+filters:
+  min_score: 60                # /rank score from 0 to 100; 60 is the framework's "good fit" band
+  pay_floor:                   # skip a job only when its stated MAXIMUM pay is below this
+    amount: null               # null = no pay filter
+    currency: USD
+    period: month
+  company_cooldown_days: 5     # wait this long between applications to the same company
+  rejection_cooldown_days: 90  # skip a company that turned you down this recently
+  block_company_while_draft_waiting: false  # true = no new drafts for a company while one is still waiting for you
+
+# --- How much to do per run ---
+volume:
+  max_drafts_per_run: 5        # new CV + cover letter sets per daily run
+  max_waiting: 15              # stop drafting new jobs while this many drafts are waiting for you
+  rank_limit: 40               # postings scored per run (the rest wait for the next run)
+
+# --- Writing ---
+writing:
+  cv_template: moderncv        # moderncv (2 pages, the framework default) | harvard-one-page
+  cv_language: en
+  gap_policy: honest_bridge    # honest_bridge: a missing requirement is acknowledged with an honest bridge sentence
+                               # omit: missing requirements are left out of CV and letter (never claimed), and listed for interview prep
+  answers_file: true           # also draft answers for application form questions
+
+# --- People to contact for each job (recruiter, hiring manager, founder) ---
+contacts:
+  enabled: true
+  max_per_job: 2
+  store_guessed_emails: true   # guessed addresses (e.g. first@company.com) are always labelled "guessed, verify"
+  outreach_drafts: true        # a short LinkedIn note and email draft per job. Nothing is ever sent.
+
+# --- The spreadsheet ---
+tracker:
+  backend: excel               # excel | csv
+  # Where the spreadsheet lives. To use it in Google Sheets, put it inside your Google Drive
+  # folder (Google Drive for desktop) and open it from drive.google.com: Sheets edits .xlsx files
+  # in place and Drive syncs the changes back.
+  path: "~/Documents/Job Search/Job Tracker.xlsx"
+  backups_to_keep: 14
+
+# --- Email (Gmail), read-only ---
+email:
+  enabled: false
+  # propose: the daily report lists confirmation emails it found; you mark them in the sheet.
+  # mark_applied: a clear "thanks for applying" email marks the matching draft as applied.
+  mode: propose
+  confirmation_phrases:
+    - "thank you for applying"
+    - "thanks for applying"
+    - "received your application"
+    - "application received"
+    - "your application has been received"
+
+# --- The daily run ---
+run:
+  mode: dry_run                # dry_run (search and score only, nothing written) | draft
+  time: "09:30"                # daily start time on this computer
+  permission_mode: auto        # passed to Claude Code; leave as is unless /doctor says otherwise
+  timeout_minutes: 120
+  max_budget_usd: null         # optional spending cap per run when you pay per use (API key)
+
+# --- Duplicate detection ---
+dedup:
+  role_similarity: 0.75        # 0-1. Two titles at the same company count as the same job at or above this

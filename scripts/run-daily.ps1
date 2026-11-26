@@ -15,7 +15,7 @@ $stamp = Get-Date -Format "yyyy-MM-dd-HHmm"
 $log = Join-Path $logDir "$stamp.log"
 function Log($text) { $line = "$(Get-Date -Format 'HH:mm:ss') $text"; Add-Content -Path $log -Value $line -Encoding UTF8; Write-Host $line }
 
-$python = Find-Program "python"
+$python = Find-KitPython $Root
 $claude = Find-Program "claude"
 if (-not $python -or -not $claude) { Log "Python or Claude Code not found. Run Install.bat."; exit 1 }
 

@@ -54,6 +54,9 @@ def check_programs() -> None:
         ("openpyxl", "Excel support (openpyxl)", True),
         ("yaml", "Settings reader (PyYAML)", True),
         ("pypdf", "PDF text check (pypdf)", False),
+        ("fastapi", "Dashboard web framework (fastapi)", False),
+        ("uvicorn", "Dashboard server (uvicorn)", False),
+        ("multipart", "Dashboard forms (python-multipart)", False),
     ):
         try:
             __import__(mod)

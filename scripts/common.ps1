@@ -26,3 +26,10 @@ function Find-Program($name) {
     if ($cmd) { return $cmd.Source }
     return $null
 }
+
+function Find-KitPython($root) {
+    # A developer checkout has its own virtual environment; an installed copy uses the Python Install.bat set up.
+    $venv = Join-Path $root ".venv\Scripts\python.exe"
+    if (Test-Path $venv) { return $venv }
+    return Find-Program "python"
+}

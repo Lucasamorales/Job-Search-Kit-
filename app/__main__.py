@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import importlib.util
 import logging
 import os
 import sys
@@ -11,10 +12,14 @@ import webbrowser
 from pathlib import Path
 
 from app.logs import setup_logging
-from app.serving import bind, make_server, serve
-from app.settings import SettingsError, load_settings
 
 log = logging.getLogger("app")
+
+REQUIRED = ("fastapi", "uvicorn", "jinja2", "multipart", "pydantic", "openpyxl", "yaml")
+
+
+def missing_packages() -> list[str]:
+    return [name for name in REQUIRED if importlib.util.find_spec(name) is None]
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -22,6 +27,17 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--demo", action="store_true", help="serve made-up sample data instead of your own")
     parser.add_argument("--no-browser", action="store_true", help="do not open a browser window")
     args = parser.parse_args(argv)
+
+    missing = missing_packages()
+    if missing:
+        sys.stderr.write(
+            f"The dashboard needs some packages that are not installed yet ({', '.join(missing)}).\n"
+            "Run Install.bat in the Job Search Kit folder, then try again.\n"
+        )
+        return 1
+
+    from app.serving import bind, make_server, serve
+    from app.settings import SettingsError, load_settings
 
     if args.demo:
         from app.demo import build_demo_workspace

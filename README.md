@@ -39,6 +39,18 @@ Built on the open-source [AI Job Search](https://github.com/ai-job-search-dev/ai
 6. **Try a practice run**: type **`/daily-run --dry-run`** (or double-click **`Run search now.bat`**). It searches and scores but writes no drafts, so you can see what it finds.
 7. **Go**: when you like the results, type `/preferences mode` to switch from practice to drafting, then double-click **`Schedule daily run.bat`** to run it every day.
 
+## The dashboard
+
+Double-click **`Open dashboard.bat`** to see everything in your browser (it stays on this computer):
+
+- **Overview**: how many jobs are waiting, sent and in interview, the best matches, recent runs, and anything to fix.
+- **To Apply**: every prepared job with its CV, cover letter, form answers and contacts. Press **Applied** or **Skip** when you're done with one.
+- **Applications**: your full history; change a status when you hear back.
+- **Runs** and **Settings**: what each daily run did, and what it's set up to do.
+- **Update spreadsheet** keeps the Excel / Google Sheets tracker in step with what you marked.
+
+Want to look around first? `python -m app --demo` opens it with made-up sample data.
+
 ## Every day
 
 1. Open the spreadsheet (by default `Documents\Job Search\Job Tracker.xlsx`). The **To Apply** sheet lists the prepared jobs, best first: the link to apply, the CV and cover letter, form answers, contacts and what to do.
@@ -84,6 +96,6 @@ The daily run uses Claude for searching, scoring and writing, so it counts again
 
 - [AI Job Search](https://github.com/ai-job-search-dev/ai-job-search) by Mads Lorentzen and contributors (MIT): the profile setup, scoring, CV and cover-letter workflow, interview prep and tracking this kit is built on. The framework's own guide is in [FRAMEWORK.md](FRAMEWORK.md) and [SETUP.md](SETUP.md).
 - [community-portals](https://github.com/ai-job-search-dev/community-portals) (MIT): the LinkedIn, freehire and Danish job-site tools.
-- This kit adds the daily automation (`/daily-run`, `/preferences`, `/doctor`, `tools/pipeline.py`), the spreadsheet tracker, the Get on Board, Himalayas, We Work Remotely, Remote OK, Remotive and Startups Argentina job-site tools, the one-page CV template, and the Windows scripts. See [NOTICE](NOTICE).
+- This kit adds the daily automation (`/daily-run`, `/preferences`, `/doctor`, `tools/pipeline.py`), the dashboard (`app/`), the spreadsheet tracker, the Get on Board, Himalayas, We Work Remotely, Remote OK, Remotive and Startups Argentina job-site tools, the one-page CV template, and the Windows scripts. See [NOTICE](NOTICE).
 
 MIT licence: see [LICENSE](LICENSE).

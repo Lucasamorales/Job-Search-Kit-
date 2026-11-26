@@ -124,7 +124,13 @@ def save_job(path: Path, data: dict[str, Any]) -> None:
     atomic_write_json(path, data)
 
 
+JOB_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*")
+
+
 def find_job(job_id: str) -> tuple[Path, dict[str, Any]] | None:
+    # A job ID is a folder name under documents/applications/, never a path: no separators, no "..".
+    if not JOB_ID.fullmatch(job_id):
+        return None
     p = apps_dir() / job_id / "pipeline.json"
     if not p.exists():
         return None

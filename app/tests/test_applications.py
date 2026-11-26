@@ -130,3 +130,31 @@ def test_waiting_rows_do_not_preselect_a_sent_status(client: TestClient) -> None
     row = row[: row.index("</tr>")]
     assert 'value="applied" selected' not in row
     assert "Choose" in row
+
+
+def _plant_record_outside_applications(demo_root: Path) -> Path:
+    outside = demo_root / "outside" / "pipeline.json"
+    outside.parent.mkdir()
+    outside.write_text(
+        json.dumps({"company": "Planted", "role": "Record", "status": "drafted"}), encoding="utf-8"
+    )
+    return outside
+
+
+def test_job_ids_cannot_reach_records_outside_the_applications_folder(
+    client: TestClient, demo_root: Path
+) -> None:
+    _plant_record_outside_applications(demo_root)
+    response = client.get("/jobs/..%5C..%5Coutside")
+    assert response.status_code == 404
+    assert "Planted" not in response.text
+
+
+def test_marking_cannot_rewrite_records_outside_the_applications_folder(
+    client: TestClient, demo_root: Path
+) -> None:
+    outside = _plant_record_outside_applications(demo_root)
+    before = outside.read_text(encoding="utf-8")
+    response = post(client, "/jobs/..%5C..%5Coutside/mark", {"status": "applied"})
+    assert response.status_code == 404
+    assert outside.read_text(encoding="utf-8") == before

@@ -288,3 +288,32 @@ class PipelineCli(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class JobIds(unittest.TestCase):
+    def test_find_job_only_accepts_plain_folder_names(self):
+        sys.path.insert(0, str(REPO / "tools"))
+        from jobkit import store
+
+        root = Path(tempfile.mkdtemp(prefix="jobkit-ids-"))
+        record = json.dumps({"company": "Planted", "role": "Record"})
+        for planted in ("documents/pipeline.json", "documents/x/pipeline.json", "pipeline.json"):
+            (root / planted).parent.mkdir(parents=True, exist_ok=True)
+            (root / planted).write_text(record, encoding="utf-8")
+        (root / "documents" / "applications" / "real_job").mkdir(parents=True)
+        (root / "documents" / "applications" / "real_job" / "pipeline.json").write_text(
+            record, encoding="utf-8"
+        )
+        old = os.environ.get("JOBKIT_ROOT")
+        os.environ["JOBKIT_ROOT"] = str(root)
+        try:
+            self.assertIsNotNone(store.find_job("real_job"))
+            for bad in ("..", "../x", "..\\x", "../..", "..\\..", "a/b", "a\\b", "", "C:x"):
+                with self.subTest(bad=bad):
+                    self.assertIsNone(store.find_job(bad))
+        finally:
+            if old is None:
+                os.environ.pop("JOBKIT_ROOT", None)
+            else:
+                os.environ["JOBKIT_ROOT"] = old
+            shutil.rmtree(root, ignore_errors=True)

@@ -88,7 +88,8 @@ def load_aliases() -> dict[str, str]:
         return {}
     try:
         data = json.loads(aliases_path().read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+    except (OSError, ValueError) as exc:
+        log.warning("company aliases file is unreadable, ignoring it: %s", exc)
         return {}
     return {str(k): str(v) for k, v in (data.get("aliases") or {}).items()}
 
@@ -153,7 +154,10 @@ def read_csv() -> tuple[list[str], list[dict[str, Any]]]:
 
 
 def set_csv_status(company: str, role: str, status: str, note: str) -> bool:
-    """Move the matching open `drafted` row to `status` and append `note`. Other columns untouched."""
+    """Set the matching OPEN row's status and append `note`. Other columns untouched.
+
+    A row the framework already closed (rejected, hired, withdrawn...) is never reopened.
+    """
     fields, rows = read_csv()
     if not fields or "status" not in fields:
         return False
@@ -163,7 +167,7 @@ def set_csv_status(company: str, role: str, status: str, note: str) -> bool:
         if (
             same_company(r.get("company", ""), company, aliases)
             and norm_role(r.get("role", "")) == norm_role(role)
-            and (r.get("status") or "").strip().lower() == "drafted"
+            and (r.get("status") or "").strip().lower() not in CSV_FINAL
         ):
             r["status"] = status
             notes = (r.get("notes") or "").rstrip("; ")
@@ -366,7 +370,7 @@ def mark_job(job_id: str, status_word: str, date: str | None = None) -> dict[str
         if status in SENT_STATUSES and not job.get("applied_on"):
             job["applied_on"] = date or today
         save_job(path, job)
-        if before == "drafted" and status in TO_CSV:
+        if status in TO_CSV:
             set_csv_status(
                 job.get("company", ""), job.get("role", ""), TO_CSV[status], f"marked {status} {today}"
             )

@@ -158,3 +158,19 @@ def test_marking_cannot_rewrite_records_outside_the_applications_folder(
     response = post(client, "/jobs/..%5C..%5Coutside/mark", {"status": "applied"})
     assert response.status_code == 404
     assert outside.read_text(encoding="utf-8") == before
+
+
+def test_later_status_changes_reach_the_framework_tracker(client: TestClient, demo_root: Path) -> None:
+    post(client, "/jobs/umbrella_data_engineer/status", {"status": "interview"})
+    csv_text = (demo_root / "job_search_tracker.csv").read_text(encoding="utf-8")
+    assert "Umbrella,,Data Engineer,,,interview" in csv_text
+    post(client, "/jobs/umbrella_data_engineer/status", {"status": "rejected"})
+    csv_text = (demo_root / "job_search_tracker.csv").read_text(encoding="utf-8")
+    assert "Umbrella,,Data Engineer,,,rejected" in csv_text
+
+
+def test_a_closed_framework_row_is_never_reopened(client: TestClient, demo_root: Path) -> None:
+    post(client, "/jobs/umbrella_data_engineer/status", {"status": "rejected"})
+    post(client, "/jobs/umbrella_data_engineer/status", {"status": "interview"})
+    csv_text = (demo_root / "job_search_tracker.csv").read_text(encoding="utf-8")
+    assert "Umbrella,,Data Engineer,,,rejected" in csv_text

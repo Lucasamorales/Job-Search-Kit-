@@ -11,6 +11,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
@@ -28,6 +29,7 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.globals["nav_items"] = [
     ("overview", "Overview", "/"),
+    ("to-apply", "To Apply", "/to-apply"),
 ]
 
 Handler = Callable[[Request], Awaitable[Response]]
@@ -101,6 +103,16 @@ def create_app(settings: AppSettings) -> FastAPI:
     async def http_error(request: Request, exc: StarletteHTTPException) -> Response:
         return render(
             request, "error.html", {"title": "Not available", "message": str(exc.detail)}, exc.status_code
+        )
+
+    @app.exception_handler(RequestValidationError)
+    async def bad_input(request: Request, exc: RequestValidationError) -> Response:
+        log.warning("invalid request input", extra={"path": request.url.path, "errors": len(exc.errors())})
+        return render(
+            request,
+            "error.html",
+            {"title": "That request was not valid", "message": "Go back and try again."},
+            400,
         )
 
     @app.get("/health")

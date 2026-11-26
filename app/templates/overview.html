@@ -2,4 +2,60 @@
 {% block content %}
 <h1>Overview</h1>
 <p class="muted">Your job search at a glance.</p>
+
+{% if problems %}
+<section class="panel warnbox" aria-label="Things to fix">
+  <h2>Things to fix</h2>
+  <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
+</section>
+{% endif %}
+
+<div class="cards">
+  <a class="card" href="/to-apply"><div class="num">{{ counts.get('drafted', 0) }}</div><div class="label">waiting for you to apply</div></a>
+  <div class="card"><div class="num">{{ counts.get('applied', 0) }}</div><div class="label">applied, no answer yet</div></div>
+  <div class="card"><div class="num">{{ counts.get('interview', 0) + counts.get('offer', 0) }}</div><div class="label">interviews and offers</div></div>
+  <div class="card"><div class="num">{{ counts.get('rejected', 0) + counts.get('withdrawn', 0) + counts.get('skipped', 0) }}</div><div class="label">closed or skipped</div></div>
+</div>
+
+{% if total == 0 %}
+<section class="panel empty">
+  <p><strong>No applications yet.</strong></p>
+  <p>Run a practice search (<code>/daily-run --dry-run</code> in Claude, or <em>Run search now</em>) to see what it finds.</p>
+</section>
+{% else %}
+<h2>Best matches waiting</h2>
+{% if top %}
+<ul class="toplist">
+  {% for job in top %}
+  <li><span class="score">{{ job.score if job.score is not none else '–' }}</span>
+    <a href="/jobs/{{ job.id }}">{{ job.company }} · {{ job.role }}</a>
+    <span class="muted small">{{ job.what_to_do }}</span></li>
+  {% endfor %}
+</ul>
+<p><a href="/to-apply">See all {{ counts.get('drafted', 0) }} on the To Apply list →</a></p>
+{% else %}
+<p class="muted">Nothing is waiting. The next daily run adds new jobs here.</p>
+{% endif %}
+{% endif %}
+
+<h2>Recent runs</h2>
+{% if runs %}
+<table>
+  <thead><tr><th>Run</th><th>Mode</th><th>Result</th><th>Found</th><th>Drafted</th></tr></thead>
+  <tbody>
+  {% for run in runs %}
+    <tr>
+      <td>{{ run.id }}</td>
+      <td>{{ 'practice' if run.mode == 'dry_run' else (run.mode or '–') }}</td>
+      <td><span class="badge {{ {'ok': 'ok', 'partial': 'warn', 'failed': 'bad', 'running': ''}.get(run.status, '') }}">{{ run.status }}</span>
+        {% if run.missed_days %}<span class="badge warn">{{ run.missed_days }} day(s) missed before</span>{% endif %}</td>
+      <td>{{ run.summary.get('found', '–') }}</td>
+      <td>{{ run.summary.get('drafted', '–') }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p class="muted">No runs recorded yet.</p>
+{% endif %}
 {% endblock %}

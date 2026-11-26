@@ -34,6 +34,7 @@ from .io_util import atomic_write_text, backup
 from .store import (
     CSV_SENT,
     SENT_STATUSES,
+    TO_CSV,
     effective_status,
     load_aliases,
     load_jobs,
@@ -97,15 +98,6 @@ LABEL_TO_STATUS = {v.lower(): k for k, v in STATUS_LABELS.items()}
 MARK_APPLIED = {"applied", "yes", "y", "done", "sent", "x", "si", "sí", "ja", "oui"}
 MARK_SKIP = {"skip", "skipped", "no", "n", "not applying"}
 # CSV status the framework tracker gets for each kit status
-TO_CSV = {
-    "applied": "applied",
-    "skipped": "withdrawn",
-    "withdrawn": "withdrawn",
-    "duplicate": "withdrawn",
-    "interview": "interview",
-    "offer": "offer",
-    "rejected": "rejected",
-}
 
 
 class TrackerLockedError(Exception):

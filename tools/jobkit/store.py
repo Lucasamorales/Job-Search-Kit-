@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 from . import root
-from .io_util import atomic_write_json, atomic_write_text
+from .io_util import atomic_write_json, atomic_write_text, run_lock
 from .textnorm import norm_company, norm_role, same_company, similar_role
 
 log = logging.getLogger(__name__)
@@ -314,3 +314,54 @@ def check(
     if heads_up:
         out["heads_up"] = heads_up
     return out
+
+
+# ---------------------------------------------------------------- marking a job
+
+# What the user may say -> the kit status it means
+MARKS = {
+    "applied": "applied",
+    "skip": "skipped",
+    "skipped": "skipped",
+    "interview": "interview",
+    "offer": "offer",
+    "rejected": "rejected",
+    "withdrawn": "withdrawn",
+}
+# Framework CSV status for each kit status
+TO_CSV = {
+    "applied": "applied",
+    "skipped": "withdrawn",
+    "withdrawn": "withdrawn",
+    "duplicate": "withdrawn",
+    "interview": "interview",
+    "offer": "offer",
+    "rejected": "rejected",
+}
+
+
+class MarkError(ValueError):
+    """The status word or the job ID is not valid."""
+
+
+def mark_job(job_id: str, status_word: str, date: str | None = None) -> dict[str, str]:
+    """Record what happened to a job in its pipeline.json and, for a waiting draft, the framework CSV."""
+    status = MARKS.get(status_word.strip().lower())
+    if not status:
+        raise MarkError(f"status must be one of: {', '.join(sorted(MARKS))}")
+    found = find_job(job_id)
+    if not found:
+        raise MarkError(f"no job with ID {job_id!r}")
+    path, job = found
+    before = effective_status(job)
+    today = dt.date.today().isoformat()
+    with run_lock("mark"):
+        job["status"] = status
+        if status in SENT_STATUSES and not job.get("applied_on"):
+            job["applied_on"] = date or today
+        save_job(path, job)
+        if before == "drafted" and status in TO_CSV:
+            set_csv_status(
+                job.get("company", ""), job.get("role", ""), TO_CSV[status], f"marked {status} {today}"
+            )
+    return {"id": job_id, "from": before, "to": status}

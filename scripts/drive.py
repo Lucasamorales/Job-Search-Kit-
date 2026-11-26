@@ -24,7 +24,7 @@ from app.serving import bind, make_server, serve_in_thread  # noqa: E402
 from app.settings import AppSettings  # noqa: E402
 
 ARTIFACTS = ROOT / "artifacts"
-DEFAULT_ROUTES = ["/"]
+DEFAULT_ROUTES = ["/", "/to-apply"]
 
 
 def slug(route: str) -> str:

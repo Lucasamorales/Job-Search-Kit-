@@ -3,6 +3,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 from pathlib import Path
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
 from playwright.sync_api import Page, sync_playwright
@@ -27,9 +28,12 @@ def client(demo_root: Path) -> Iterator[TestClient]:
         yield c
 
 
-def post(client: TestClient, url: str, data: dict[str, str] | None = None) -> object:
+def post(client: TestClient, url: str, data: dict[str, str] | None = None) -> httpx.Response:
     """A form post as the dashboard's own pages send it (same origin)."""
-    return client.post(url, data=data or {}, headers={"Origin": ORIGIN}, follow_redirects=False)
+    response: httpx.Response = client.post(
+        url, data=data or {}, headers={"Origin": ORIGIN}, follow_redirects=False
+    )
+    return response
 
 
 @pytest.fixture

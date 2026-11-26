@@ -25,7 +25,6 @@ Exit codes: 0 ok, 1 usage or data problem, 2 settings problem, 3 spreadsheet ope
 from __future__ import annotations
 
 import argparse
-import datetime as dt
 import json
 import sys
 from pathlib import Path
@@ -214,42 +213,13 @@ def cmd_sync(a: argparse.Namespace) -> int:
     return 0
 
 
-MARKS = {
-    "applied": "applied",
-    "skip": "skipped",
-    "skipped": "skipped",
-    "interview": "interview",
-    "offer": "offer",
-    "rejected": "rejected",
-    "withdrawn": "withdrawn",
-}
-
-
 def cmd_mark(a: argparse.Namespace) -> int:
-    status = MARKS.get(a.status.lower())
-    if not status:
-        return fail(f"status must be one of: {', '.join(sorted(MARKS))}")
-    found = store.find_job(a.id)
-    if not found:
-        return fail(f"no job with ID {a.id!r} (see `python tools/pipeline.py queue`)")
-    p, d = found
-    before = store.effective_status(d)
     try:
-        with run_lock("mark"):
-            d["status"] = status
-            if status in store.SENT_STATUSES and not d.get("applied_on"):
-                d["applied_on"] = a.date or dt.date.today().isoformat()
-            store.save_job(p, d)
-            if before == "drafted" and status in tracker.TO_CSV:
-                store.set_csv_status(
-                    d.get("company", ""),
-                    d.get("role", ""),
-                    tracker.TO_CSV[status],
-                    f"marked {status} {dt.date.today().isoformat()}",
-                )
+        out(store.mark_job(a.id, a.status, a.date))
+    except store.MarkError as exc:
+        return fail(str(exc))
     except LockedError as exc:
         return fail(str(exc), 4)
-    out({"id": a.id, "from": before, "to": status})
     return 0
 
 

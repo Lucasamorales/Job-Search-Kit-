@@ -39,3 +39,13 @@ def test_main_flow(page: Page, live_url: str) -> None:
     page.get_by_role("button", name="Update spreadsheet").click()
     expect(page.get_by_role("status")).to_have_text("Spreadsheet updated.")
     assert errors == []
+
+
+@pytest.mark.smoke
+@pytest.mark.parametrize(
+    "path", ["/", "/to-apply", "/applications", "/jobs/hooli_analytics_engineer", "/runs"]
+)
+def test_pages_fit_a_phone_screen(page: Page, live_url: str, path: str) -> None:
+    page.set_viewport_size({"width": 390, "height": 844})
+    page.goto(f"{live_url}{path}")
+    assert page.evaluate("document.documentElement.scrollWidth") <= 390

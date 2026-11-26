@@ -99,3 +99,12 @@ pre.draft { background: var(--panel); border: 1px solid var(--line); border-radi
 main > section.panel + section.panel, .detail + section.panel { margin-top: 1rem; }
 .panel > h2:first-child { margin-top: 0; }
 .titlebar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }
+
+@media (max-width: 760px) {
+  .top { flex-wrap: wrap; gap: .5rem 1rem; padding: .6rem 1rem; }
+  main { padding: 1rem; }
+  /* Wide tables scroll inside their own box instead of widening the page. */
+  table { display: block; overflow-x: auto; position: relative; }
+  dl.kv { grid-template-columns: 1fr; }
+  dl.kv dd { margin-bottom: .4rem; }
+}

@@ -1,0 +1,10 @@
+-r requirements.txt
+# Gate: formatter + linter, type checker, tests, property tests, browser smoke test and driver
+ruff>=0.6
+mypy>=1.11
+types-PyYAML
+types-openpyxl
+pytest>=8
+hypothesis>=6.100
+httpx>=0.27
+playwright>=1.45

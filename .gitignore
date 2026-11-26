@@ -127,3 +127,6 @@ profile/*
 !profile/README.md
 # Run records, logs and spreadsheet backups
 runs/
+
+# Dashboard screenshots from scripts/drive.py
+artifacts/

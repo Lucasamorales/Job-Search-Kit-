@@ -259,7 +259,11 @@ def apply_marks(
                         break
         else:
             sheet_status = LABEL_TO_STATUS.get(statuses.get(jid, ""))
-            if sheet_status and sheet_status not in (status, "drafted"):
+            # The cell only counts as the user's edit if it differs from what the last sync wrote there;
+            # otherwise a change made since (in the dashboard or with `mark`) would be undone.
+            written = d.get("sheet_status")
+            edited = sheet_status != written if written else sheet_status != status
+            if sheet_status and edited and sheet_status not in (status, "drafted"):
                 new = sheet_status
         if not new or new == status:
             continue
@@ -481,6 +485,9 @@ def sync_excel(path: Path, cfg: dict[str, Any], dry_run: bool = False) -> dict[s
         put(apps, r, ah["Role"], d.get("role"), st=st)
         put(apps, r, ah["Score"], d.get("score"), st=st)
         put(apps, r, ah["Status"], STATUS_LABELS.get(status, status.title()), st=st)
+        if d.get("sheet_status") != status:
+            d["sheet_status"] = status
+            save_job(p, d)
         put(apps, r, ah["Applied on"], d.get("applied_on"), st=st)
         put(apps, r, ah["Apply via"], d.get("apply_via"), st=st)
         link = d.get("apply_url") or d.get("posting_url")

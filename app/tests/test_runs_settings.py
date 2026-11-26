@@ -124,3 +124,30 @@ def test_run_log_reader_only_accepts_run_ids(
     monkeypatch.setenv("JOBKIT_ROOT", str(demo_root))
     assert data.run_log(run_id) is None
     assert data.run_log("2026-11-24-0930") is not None
+
+
+def test_a_dashboard_status_change_survives_the_next_spreadsheet_update(client: TestClient) -> None:
+    post(client, "/sync")  # the sheet now shows Umbrella as Applied
+    post(client, "/jobs/umbrella_data_engineer/status", {"status": "interview"})
+    response = post(client, "/sync")
+    assert response.headers["location"] == "/?notice=synced&changes=0"
+    text = client.get("/applications").text
+    row = text[text.index('data-job="umbrella_data_engineer"') :]
+    assert "Interview" in row[: row.index("</tr>")]
+
+
+def test_a_status_changed_in_the_sheet_is_still_picked_up(client: TestClient, demo_root: Path) -> None:
+    post(client, "/sync")
+    workbook = demo_root / "out" / "Job Tracker.xlsx"
+    wb = openpyxl.load_workbook(workbook)
+    sheet = wb["Applications"]
+    head = {c.value: col for col, c in enumerate(sheet[1], start=1)}
+    for r in range(2, sheet.max_row + 1):
+        if sheet.cell(r, head["ID"]).value == "umbrella_data_engineer":
+            sheet.cell(r, head["Status"]).value = "Rejected"
+    wb.save(workbook)
+    response = post(client, "/sync")
+    assert response.headers["location"] == "/?notice=synced&changes=1"
+    text = client.get("/applications").text
+    row = text[text.index('data-job="umbrella_data_engineer"') :]
+    assert "Rejected" in row[: row.index("</tr>")]

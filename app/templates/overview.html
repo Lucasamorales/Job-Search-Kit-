@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Overview</h1>
-<p class="muted">Your job search at a glance.</p>
+<div class="titlebar">
+  <div><h1>Overview</h1><p class="muted">Your job search at a glance.</p></div>
+  <form method="post" action="/sync"><button>Update spreadsheet</button></form>
+</div>
 
 {% if problems %}
 <section class="panel warnbox" aria-label="Things to fix">

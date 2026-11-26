@@ -34,4 +34,8 @@ def test_main_flow(page: Page, live_url: str) -> None:
     applied_row.get_by_role("link", name="Initech").click()
     expect(page.get_by_role("heading", name="Initech · Data Analyst")).to_be_visible()
     expect(page.get_by_text("Ana Example")).to_be_visible()
+
+    page.get_by_role("link", name="Overview", exact=True).click()
+    page.get_by_role("button", name="Update spreadsheet").click()
+    expect(page.get_by_role("status")).to_have_text("Spreadsheet updated.")
     assert errors == []

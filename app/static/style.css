@@ -98,3 +98,4 @@ code { background: #eef1f6; padding: .05rem .3rem; border-radius: 4px; }
 pre.draft { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 1rem; white-space: pre-wrap; font: inherit; }
 main > section.panel + section.panel, .detail + section.panel { margin-top: 1rem; }
 .panel > h2:first-child { margin-top: 0; }
+.titlebar { display: flex; justify-content: space-between; align-items: flex-start; gap: 1rem; flex-wrap: wrap; }

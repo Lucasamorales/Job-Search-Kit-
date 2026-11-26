@@ -7,8 +7,9 @@ from typing import Annotated, Literal
 
 from fastapi import APIRouter, Form, HTTPException, Request
 from fastapi.responses import FileResponse, HTMLResponse, RedirectResponse
-from jobkit import store
-from jobkit.io_util import LockedError
+from jobkit import config as cfgmod
+from jobkit import store, tracker
+from jobkit.io_util import LockedError, run_lock
 
 from app import data
 from app.server import render
@@ -28,6 +29,18 @@ def notice(request: Request) -> tuple[str | None, str]:
             return f"{job.company} · {job.role} marked {label}.", "ok"
     if kind == "busy":
         return "Another step is updating your records right now. Try again in a minute.", "warn"
+    if kind == "synced":
+        changes = params.get("changes", "")
+        count = int(changes) if changes.isdigit() else 0
+        picked = f" and picked up {count} change(s) you made in it" if count else ""
+        return f"Spreadsheet updated{picked}.", "ok"
+    if kind == "tracker-open":
+        return (
+            "The spreadsheet is open in another program. Close it and press Update spreadsheet again.",
+            "warn",
+        )
+    if kind == "settings-problem":
+        return "The settings have a problem, so the spreadsheet was not updated. See Settings.", "bad"
     return None, "ok"
 
 
@@ -160,3 +173,47 @@ async def serve_file(relative: str) -> FileResponse:
         content_disposition_type="inline",
         headers={"X-Content-Type-Options": "nosniff"},
     )
+
+
+@router.post("/sync")
+async def sync_tracker() -> RedirectResponse:
+    try:
+        cfg = cfgmod.load()
+        path = cfgmod.tracker_path(cfg)
+        with run_lock("dashboard sync"):
+            if cfg["tracker"]["backend"] == "excel":
+                result = tracker.sync_excel(path, cfg)
+            else:
+                result = tracker.sync_csv(path, cfg)
+    except cfgmod.ConfigError as exc:
+        log.warning("sync refused: settings problem", extra={"error": str(exc)})
+        return RedirectResponse("/?notice=settings-problem", status_code=303)
+    except tracker.TrackerLockedError:
+        log.warning("sync refused: spreadsheet open")
+        return RedirectResponse("/?notice=tracker-open", status_code=303)
+    except LockedError:
+        log.warning("sync refused: records locked")
+        return RedirectResponse("/?notice=busy", status_code=303)
+    changes = len(result.get("changes", []))
+    log.info("spreadsheet synced", extra={"changes": changes, "to_apply": result.get("to_apply")})
+    return RedirectResponse(f"/?notice=synced&changes={changes}", status_code=303)
+
+
+@router.get("/runs", response_class=HTMLResponse)
+async def runs(request: Request) -> HTMLResponse:
+    return page(request, "runs.html", "Runs", "runs", runs=data.recent_runs(30), has_log=data.run_log)
+
+
+@router.get("/runs/{run_id}", response_class=HTMLResponse)
+async def run_detail(request: Request, run_id: str) -> HTMLResponse:
+    text = data.run_log(run_id)
+    if text is None:
+        raise HTTPException(status_code=404, detail="There is no log for that run.")
+    return page(request, "run_log.html", f"Run {run_id}", "runs", run_id=run_id, log_text=text)
+
+
+@router.get("/settings", response_class=HTMLResponse)
+async def settings_page(request: Request) -> HTMLResponse:
+    view = data.settings_view()
+    tracker_file = cfgmod.tracker_path(view.values) if view.values else None
+    return page(request, "settings.html", "Settings", "settings", view=view, tracker_file=tracker_file)

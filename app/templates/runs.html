@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Runs</h1>
+<p class="muted">Each daily search, newest first. Open a log to see the full report.</p>
+
+{% if not runs %}
+<section class="panel empty">
+  <p><strong>No runs recorded yet.</strong></p>
+  <p>Runs appear here after the first daily search (or a practice run).</p>
+</section>
+{% else %}
+<table>
+  <thead><tr><th>Run</th><th>Mode</th><th>Result</th><th>Found</th><th>Scored</th><th>Drafted</th><th>Log</th></tr></thead>
+  <tbody>
+  {% for run in runs %}
+    <tr>
+      <td>{{ run.id }}</td>
+      <td>{{ 'practice' if run.mode == 'dry_run' else (run.mode or '–') }}</td>
+      <td><span class="badge {{ {'ok': 'ok', 'partial': 'warn', 'failed': 'bad'}.get(run.status, '') }}">{{ run.status }}</span>
+        {% if run.missed_days %}<span class="badge warn">{{ run.missed_days }} day(s) missed before</span>{% endif %}
+        {% if run.summary.get('text') %}<div class="muted small">{{ run.summary.get('text') }}</div>{% endif %}</td>
+      <td>{{ run.summary.get('found', '–') }}</td>
+      <td>{{ run.summary.get('scored', '–') }}</td>
+      <td>{{ run.summary.get('drafted', '–') }}</td>
+      <td>{% if has_log(run.id) is not none %}<a href="/runs/{{ run.id }}">Open log</a>{% else %}<span class="muted">–</span>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

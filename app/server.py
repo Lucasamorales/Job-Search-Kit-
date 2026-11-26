@@ -31,6 +31,8 @@ templates.env.globals["nav_items"] = [
     ("overview", "Overview", "/"),
     ("to-apply", "To Apply", "/to-apply"),
     ("applications", "Applications", "/applications"),
+    ("runs", "Runs", "/runs"),
+    ("settings", "Settings", "/settings"),
 ]
 
 Handler = Callable[[Request], Awaitable[Response]]

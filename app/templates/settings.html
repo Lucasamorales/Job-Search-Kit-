@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Settings</h1>
+<p class="muted">What the daily search uses. To change anything, open Claude in the kit folder and type <code>/preferences</code>.</p>
+
+{% if view.problem %}
+<section class="panel error" role="alert">
+  <h2>The settings need attention</h2>
+  <pre class="draft">{{ view.problem }}</pre>
+  <p class="small">File: {{ view.path }}</p>
+</section>
+{% else %}
+{% set v = view.values %}
+<div class="detail">
+  <section class="panel">
+    <h2>Daily run</h2>
+    <dl class="kv">
+      <dt>Mode</dt><dd>{{ 'Practice (search and score only)' if v.run.mode == 'dry_run' else 'Drafting CVs and cover letters' }}</dd>
+      <dt>Runs at</dt><dd>{{ v.run.time }} every day</dd>
+      <dt>New drafts per run</dt><dd>up to {{ v.volume.max_drafts_per_run }}</dd>
+      <dt>Pauses drafting at</dt><dd>{{ v.volume.max_waiting }} waiting</dd>
+    </dl>
+  </section>
+  <section class="panel">
+    <h2>Which jobs</h2>
+    <dl class="kv">
+      <dt>Job titles</dt><dd>{{ v.search.roles | join(', ') if v.search.roles else 'not set' }}</dd>
+      <dt>Home</dt><dd>{{ v.search.locations.home_city or '–' }}{% if v.search.locations.country %}, {{ v.search.locations.country }}{% endif %}</dd>
+      <dt>Remote</dt><dd>{{ 'yes' if v.search.locations.remote_ok else 'no' }}</dd>
+      <dt>Minimum score</dt><dd>{{ v.filters.min_score }} / 100</dd>
+      <dt>Lowest pay</dt><dd>{% if v.filters.pay_floor.amount %}{{ v.filters.pay_floor.currency }} {{ v.filters.pay_floor.amount }} per {{ v.filters.pay_floor.period }}{% else %}no limit{% endif %}</dd>
+    </dl>
+  </section>
+  <section class="panel">
+    <h2>Writing</h2>
+    <dl class="kv">
+      <dt>CV style</dt><dd>{{ '1 page' if v.writing.cv_template == 'harvard-one-page' else '2 pages' }}</dd>
+      <dt>Missing requirements</dt><dd>{{ 'acknowledged honestly in one line' if v.writing.gap_policy == 'honest_bridge' else 'left out, listed for interview prep' }}</dd>
+      <dt>Form answers</dt><dd>{{ 'yes' if v.writing.answers_file else 'no' }}</dd>
+      <dt>Contacts and drafts</dt><dd>{{ 'yes' if v.contacts.enabled else 'no' }}</dd>
+    </dl>
+  </section>
+  <section class="panel">
+    <h2>Spreadsheet and email</h2>
+    <dl class="kv">
+      <dt>Spreadsheet</dt><dd>{{ tracker_file }}</dd>
+      <dt>Email check</dt><dd>{% if v.email.enabled %}on ({{ 'marks clear confirmations' if v.email.mode == 'mark_applied' else 'lists them for you' }}), read-only{% else %}off{% endif %}</dd>
+    </dl>
+    <form method="post" action="/sync"><button class="primary">Update spreadsheet</button></form>
+  </section>
+</div>
+<p class="muted small">Settings file: {{ view.path }}</p>
+{% endif %}
+{% endblock %}

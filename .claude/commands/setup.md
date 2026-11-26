@@ -434,6 +434,10 @@ If Path A left any STAR stubs in `07-interview-prep.md`, also note:
 
 > Path A flagged [N] STAR candidate stubs in `07-interview-prep.md` that need your situation/task/action/result details before you use them in interviews.
 
+## Step 5: Daily search settings (Job Search Kit)
+
+Then, without waiting to be asked, continue into the daily search settings: follow `.claude/commands/preferences.md` from its Step 1. Reuse everything this setup already learned (name, contact details, location, languages, target roles, deal-breakers) as the suggested answers there, so the user only confirms or corrects them instead of answering twice. If the user would rather stop here, tell them they can run `/preferences` any time.
+
 ---
 
 ## Design Principles

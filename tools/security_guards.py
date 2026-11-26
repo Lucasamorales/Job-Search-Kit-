@@ -101,6 +101,28 @@ ALLOWED_PERMISSIONS = {
     # the script refuses any --out that does not end in .html.
     "Bash(python tools/html_report.py:*)",
     "Bash(python3 tools/html_report.py:*)",
+    # Job Search Kit: the bundled portal CLIs (see .agents/skills/), the pipeline helper and
+    # doctor (fixed scripts, write only inside the repo and the tracker file), and the three
+    # read-only Gmail tools the daily run uses. Every Gmail write tool is in deny.
+    "Bash(bun run .agents/skills/freehire-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/getonbrd-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/himalayas-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/jobbank-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/jobdanmark-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/jobindex-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/jobnet-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/linkedin-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/remoteok-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/remotive-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/startupsargentina-search/cli/src/cli.ts:*)",
+    "Bash(bun run .agents/skills/weworkremotely-search/cli/src/cli.ts:*)",
+    "Bash(python tools/pipeline.py:*)",
+    "Bash(python3 tools/pipeline.py:*)",
+    "Bash(python tools/doctor.py:*)",
+    "Bash(python3 tools/doctor.py:*)",
+    "mcp__claude_ai_Gmail__search_threads",
+    "mcp__claude_ai_Gmail__get_thread",
+    "mcp__claude_ai_Gmail__get_message",
 }
 
 # Rules that must stay in .claude/settings.json permissions.ask. An ask rule

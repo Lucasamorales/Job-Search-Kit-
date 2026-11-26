@@ -1,0 +1,63 @@
+% One-page, single-column CV in the plain "Harvard" style.
+% Text in [square brackets] is a placeholder, filled per application by /apply. Compile with lualatex.
+% (No underscores in placeholders: LaTeX treats _ as a math character.)
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=0.6in]{geometry}
+\usepackage{fontspec}
+\setmainfont{Latin Modern Roman}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage[hidelinks]{hyperref}
+\usepackage{needspace}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+% Section titles: bold uppercase with a full-width rule
+\titleformat{\section}{\normalsize\bfseries\MakeUppercase}{}{0pt}{}[\vspace{-0.6em}\rule{\textwidth}{0.4pt}]
+\titlespacing*{\section}{0pt}{0.7em}{0.4em}
+\setlist[itemize]{leftmargin=1.2em, itemsep=0.1em, topsep=0.15em, parsep=0pt}
+
+% \cventry{Company}{Location}{Title}{Dates}
+\newcommand{\cventry}[4]{%
+  \needspace{3\baselineskip}%
+  \textbf{#1}\hfill #2\\
+  \textit{#3}\hfill #4\par\vspace{0.1em}}
+% \cvshort{Title, Company}{Dates}: one-line earlier role
+\newcommand{\cvshort}[2]{\textbf{#1}\hfill #2\par}
+
+\begin{document}
+
+\begin{center}
+  {\fontsize{18}{20}\selectfont\textbf{[First] [Last]}}\\[0.2em]
+  [Headline matching the posting's job family]\\[0.2em]
+  [City], [Country] \textbar{} [+XX XXXXXXXXXX] \textbar{} [your.email@example.com]\\\relax
+  [linkedin.com/in/your-profile] \textbar{} [github.com/your-username or portfolio]
+\end{center}
+
+\section{Summary}
+[Two or three lines tailored to the posting.]
+
+\section{Skills}
+\textbf{[Skill group]:} [skills]\\
+\textbf{[Skill group]:} [skills]\\
+\textbf{Languages:} [Language (level)], [Language (level)]
+
+\section{Experience}
+\cventry{[Company]}{[City, Country]}{[Job title]}{[Mon YYYY - Present]}
+\begin{itemize}
+  \item{} [Action verb, what you did, the result, with a number where the profile has one]
+  \item{} [Action verb, what you did, the result]
+\end{itemize}
+
+\cventry{[Company]}{[City, Country]}{[Job title]}{[Mon YYYY - Mon YYYY]}
+\begin{itemize}
+  \item{} [Action verb, what you did, the result]
+\end{itemize}
+
+\section{Earlier Experience}
+\cvshort{[Job title], [Company]}{[YYYY - YYYY]}
+
+\section{Education}
+\cvshort{[Degree], [Institution]}{[YYYY]}
+
+\end{document}

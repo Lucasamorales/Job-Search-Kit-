@@ -10,7 +10,8 @@ from datetime import datetime, timezone
 
 request_id: ContextVar[str] = ContextVar("request_id", default="-")
 
-_STANDARD = set(logging.makeLogRecord({}).__dict__) | {"message", "asctime"}
+# color_message: uvicorn repeats each message with terminal colour codes for its own console formatter.
+_STANDARD = set(logging.makeLogRecord({}).__dict__) | {"message", "asctime", "color_message"}
 
 
 class JsonFormatter(logging.Formatter):

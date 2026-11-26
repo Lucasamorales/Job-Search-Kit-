@@ -95,3 +95,9 @@ def test_log_lines_are_json_with_the_request_id() -> None:
     assert line["msg"] == "hello world"
     assert line["request_id"] == "abc123"
     assert line["path"] == "/x"
+
+
+def test_log_lines_drop_terminal_colour_duplicates() -> None:
+    record = logging.makeLogRecord({"msg": "Started", "color_message": "\x1b[36mStarted\x1b[0m"})
+    line = json.loads(JsonFormatter().format(record))
+    assert "color_message" not in line

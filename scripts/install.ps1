@@ -1,0 +1,86 @@
+# Job Search Kit installer for Windows 10/11.
+# Safe to run again: it skips anything already installed.
+#   powershell -ExecutionPolicy Bypass -File scripts\install.ps1            install what is missing
+#   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -CheckOnly report only, change nothing
+param([switch]$CheckOnly)
+
+$ErrorActionPreference = "Stop"
+$Root = Split-Path -Parent $PSScriptRoot
+Set-Location $Root
+. (Join-Path $PSScriptRoot "common.ps1")
+
+function Say($text, $color = "Gray") { Write-Host $text -ForegroundColor $color }
+function Step($text) { Write-Host ""; Write-Host "== $text" -ForegroundColor Cyan }
+
+Say "Job Search Kit setup" "White"
+Say "Folder: $Root"
+if ($CheckOnly) { Say "Check only: nothing will be installed." "Yellow" }
+
+$winget = Get-Command winget -ErrorAction SilentlyContinue
+if (-not $winget -and -not $CheckOnly) {
+    Say "The Windows package installer (winget / 'App Installer') is missing." "Red"
+    Say "Install 'App Installer' from the Microsoft Store, then run Install.bat again."
+    exit 1
+}
+
+function Ensure-Package($label, $exe, $wingetId, $extraArgs = @()) {
+    $found = Find-Program $exe
+    if ($found) { Say "[ok] $label ($found)" "Green"; return }
+    if ($CheckOnly) { Say "[missing] $label" "Yellow"; return }
+    Say "Installing $label ..."
+    $wargs = @("install", "--id", $wingetId, "-e", "--silent", "--accept-package-agreements", "--accept-source-agreements") + $extraArgs
+    & winget @wargs
+    Refresh-Path
+    $found = Find-Program $exe
+    if ($found) { Say "[ok] $label installed" "Green" } else { Say "[!] $label may need a restart of this window to be found." "Yellow" }
+}
+
+Step "1/6  Programs"
+Ensure-Package "Git" "git" "Git.Git"
+Ensure-Package "Python 3.12" "python" "Python.Python.3.12" @("--scope", "user")
+Ensure-Package "Bun (runs the job-site tools)" "bun" "Oven-sh.Bun"
+Ensure-Package "MiKTeX (makes the PDF CVs and letters)" "lualatex" "MiKTeX.MiKTeX" @("--scope", "user")
+
+Step "2/6  Claude Code"
+$claude = Find-Program "claude"
+if ($claude) { Say "[ok] Claude Code ($claude)" "Green" }
+elseif ($CheckOnly) { Say "[missing] Claude Code" "Yellow" }
+else {
+    Say "Installing Claude Code with Anthropic's official installer (https://claude.ai/install.ps1) ..."
+    Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression
+    Refresh-Path
+    if (Find-Program "claude") { Say "[ok] Claude Code installed" "Green" } else { Say "[!] Close this window and run Install.bat again to finish." "Yellow" }
+}
+
+Step "3/6  LaTeX settings"
+$initexmf = Find-Program "initexmf"
+if ($initexmf -and -not $CheckOnly) {
+    # Let MiKTeX fetch missing LaTeX packages by itself instead of popping up a question.
+    & $initexmf --set-config-value "[MPM]AutoInstall=1" 2>$null | Out-Null
+    Say "[ok] MiKTeX installs missing packages automatically" "Green"
+}
+
+Step "4/6  Python packages"
+$python = Find-Program "python"
+if ($python) {
+    if ($CheckOnly) { & $python -c "import openpyxl, yaml; print('[ok] Python packages')" }
+    else {
+        & $python -m pip install --user --quiet --disable-pip-version-check -r (Join-Path $Root "requirements.txt")
+        Say "[ok] Python packages" "Green"
+    }
+} else { Say "[!] Python not found yet; close this window and run Install.bat again." "Yellow" }
+
+Step "5/6  Job-site tools"
+if ($python -and (Find-Program "bun") -and -not $CheckOnly) {
+    & $python (Join-Path $Root "tools\install_portal_clis.py")
+} elseif ($CheckOnly) { Say "(skipped in check-only mode)" }
+
+Step "6/6  Check"
+if ($python) { & $python (Join-Path $Root "tools\doctor.py") }
+
+Write-Host ""
+Say "Next:" "White"
+Say "  1. Double-click Start-Claude.bat. Sign in to Claude and answer YES to 'trust this folder'."
+Say "  2. In Claude, type /setup and follow the questions (have your CV as a PDF ready)."
+Say "  3. Then /doctor, and a practice run: /daily-run --dry-run"
+Say "  4. When it looks right, double-click 'Schedule daily run.bat'."

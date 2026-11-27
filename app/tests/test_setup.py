@@ -323,3 +323,48 @@ def test_building_again_starts_the_questions_fresh(client: TestClient, demo_root
     wait_tasks(client)
     assert not (profile / "app-questions.json").exists()
     assert not (profile / "app-answers.json").exists()
+
+
+def _running(demo_root: Path, kind: str) -> None:
+    tasks = demo_root / "runs" / "app-tasks"
+    tasks.mkdir(parents=True, exist_ok=True)
+    (tasks / f"{kind}.json").write_text(
+        json.dumps({"kind": kind, "status": "running", "started": "2026-11-27T17:27:38", "pid": 99}),
+        encoding="utf-8",
+    )
+
+
+def test_a_build_still_running_is_not_done_even_if_the_profile_file_exists(
+    client: TestClient, system: FakeSystem, demo_root: Path
+) -> None:
+    # The demo's CLAUDE.md is filled in, as Claude writes it early in a real build.
+    upload(client, PDF)
+    system.alive = True
+    _running(demo_root, "profile-build")
+    states = step_states(client)
+    assert states["profile"] == "current"
+    assert states["questions"] == "todo"  # the questions are written at the end of the build
+    page = client.get("/setup").text
+    assert "Your profile is ready." not in page
+
+
+def test_a_locked_button_says_why_and_links_to_the_step(
+    client: TestClient, system: FakeSystem, demo_root: Path
+) -> None:
+    system.alive = True
+    _running(demo_root, "profile-build")
+    page = client.get("/setup").text
+    check = page[page.index('id="step-check"') :]
+    check = check[: check.index("</li>")]
+    assert 'data-tour="setup-check-run"' in check
+    assert 'disabled aria-describedby="why-check"' in check
+    assert "Wait for step 3, “Build your profile”, to finish." in check
+    assert '<a href="#step-profile">Go to step 3</a>' in check
+
+
+def test_without_claude_the_reason_points_to_step_1(client: TestClient, system: FakeSystem) -> None:
+    system.trusted = False
+    page = client.get("/setup").text
+    test_step = page[page.index('id="step-test"') :]
+    assert "Connect your Claude account first (step 1)." in test_step[: test_step.index("</li>")]
+    assert '<a href="#step-claude">Go to step 1</a>' in test_step

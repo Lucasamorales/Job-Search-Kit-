@@ -43,8 +43,8 @@
 
 {% if job.gaps %}
 <section class="panel">
-  <h2>Prepare for the interview</h2>
-  <p class="muted small">The posting asks for these and your profile does not show them yet.</p>
+  <h2>Requirements you don't meet yet</h2>
+  <p class="muted small">The posting asks for these and your profile does not show them yet. Worth being ready to talk about.</p>
   <ul>{% for g in job.gaps %}<li>{{ g }}</li>{% endfor %}</ul>
 </section>
 {% endif %}

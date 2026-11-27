@@ -47,7 +47,7 @@ def test_job_detail_shows_contacts_gaps_and_drafts(client: TestClient) -> None:
     text = client.get("/jobs/initech_data_analyst").text
     assert "Ana Example" in text
     assert "guessed, verify" in text
-    assert "Prepare for the interview" in text
+    assert "Requirements you don't meet yet" in text
     assert "dbt" in text
     assert "LinkedIn note" in text
     assert "I applied" in text

@@ -27,6 +27,10 @@ class Step:
     state: State = "todo"
     task: TaskRecord | None = None
     info: dict[str, Any] = field(default_factory=dict)
+    number: int = 0
+    # Why this step's button can't be pressed yet, and the step to go to first.
+    blocked: str | None = None
+    blocked_by: str | None = None
 
 
 @dataclass
@@ -81,6 +85,38 @@ def _test_search_done(tasks: TaskManager) -> bool:
     if record and record.status == "ok":
         return True
     return any(r.mode == "dry_run" and r.status in ("ok", "partial") for r in data.recent_runs(30))
+
+
+# The step each background task belongs to.
+STEP_OF_TASK = {
+    "profile-build": "profile",
+    "profile-finish": "questions",
+    "check": "check",
+    "test-search": "test",
+    "schedule": "daily",
+    "unschedule": "daily",
+}
+# Steps whose button starts Claude, which needs the folder trusted (step 1).
+NEEDS_CLAUDE = ("profile", "questions", "test", "daily")
+# Steps whose button waits while another step's work runs (only one runs at a time).
+HAS_BUTTON = ("profile", "questions", "check", "test", "daily")
+
+
+def _block(steps: list[Step], busy: TaskRecord | None, trusted: bool) -> None:
+    by_key = {s.key: s for s in steps}
+    running = by_key.get(STEP_OF_TASK.get(busy.kind, "")) if busy else None
+    for s in steps:
+        if s.key not in HAS_BUTTON:
+            continue
+        if running is not None and running is not s:
+            s.blocked = f"Wait for step {running.number}, “{running.title}”, to finish."
+            s.blocked_by = running.key
+        elif s.key in NEEDS_CLAUDE and not trusted:
+            s.blocked = "Connect your Claude account first (step 1)."
+            s.blocked_by = "claude"
+        elif s.key == "profile" and not by_key["cv"].done:
+            s.blocked = "Add your CV first (step 2)."
+            s.blocked_by = "cv"
 
 
 def build(system: System, tasks: TaskManager, kit_root: Path, demo: bool) -> Flow:
@@ -145,7 +181,16 @@ def build(system: System, tasks: TaskManager, kit_root: Path, demo: bool) -> Flo
             },
         ),
     ]
+    building = steps[2].task is not None and steps[2].task.running
+    for number, s in enumerate(steps, start=1):
+        s.number = number
+        # The profile build writes CLAUDE.md early and the questions last, so neither step is done until
+        # it has finished; the same holds for any step while its own work is still running.
+        if (s.task is not None and s.task.running) or (building and s.key == "questions"):
+            s.done = False
     first_open = next((s for s in steps if not s.done), None)
     for s in steps:
         s.state = "done" if s.done else ("current" if s is first_open else "todo")
-    return Flow(steps=steps, trusted=trusted, demo=demo, busy=tasks.current())
+    busy = tasks.current()
+    _block(steps, busy, trusted)
+    return Flow(steps=steps, trusted=trusted, demo=demo, busy=busy)

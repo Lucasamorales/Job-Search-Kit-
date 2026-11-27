@@ -154,7 +154,7 @@ GROUPS: tuple[Group, ...] = (
                 "choice",
                 choices=(
                     ("honest_bridge", "Say so honestly in one line"),
-                    ("omit", "Leave it out and list it for interview prep"),
+                    ("omit", "Leave it out and list it on the job's page"),
                 ),
             ),
             Field("writing.answers_file", "Also write answers for the application form", "bool"),

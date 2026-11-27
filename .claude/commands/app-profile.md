@@ -46,6 +46,12 @@ never wait for an answer. Everything the user needs to see goes into the files n
    strongly support one; otherwise an empty string. No questions about things the settings page
    already asks, where the user picks them directly: job titles, remote / office / relocation,
    cities, pay floor, job sites, how many drafts, spreadsheet, email, schedule.
+   Ask only what the app uses: which jobs fit (to search and score), deal-breakers, how they work best
+   and their strengths (for cover letters), results to highlight (for CV and letters), work
+   authorization, notice period and expected pay (for application forms). The app has no interview
+   preparation: never mention interviews or interview prep in a question or hint, and don't ask about
+   weaknesses or growth areas. Hints say what an answer is used for in these terms ("for your cover
+   letters", "for application forms") and never promise a feature the app doesn't have.
 
 ## `finish`
 

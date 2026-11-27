@@ -27,6 +27,7 @@
     {% if show_log and logs.get(t.kind) %}<details><summary>Show what happened</summary><pre class="log">{{ logs.get(t.kind) }}</pre></details>{% endif %}
   {% endif %}
 {% endmacro %}
+{% macro lock(step) %}{% if step.blocked %}disabled aria-describedby="why-{{ step.key }}"{% endif %}{% endmacro %}
 
 <div class="pagehead">
   <h1>Set up</h1>
@@ -105,7 +106,7 @@
       {% endif %}
       {% if not (step.task and step.task.running) %}
       <form method="post" action="/setup/profile">
-        <button class="{{ 'primary' if step.state == 'current' else '' }}" {% if busy or not flow.step('cv').done %}disabled{% endif %} data-tour="setup-profile-build">{{ 'Build it again' if step.done else 'Build my profile' }}</button>
+        <button class="{{ 'primary' if step.state == 'current' else '' }}" {{ lock(step) }} data-tour="setup-profile-build">{{ 'Build it again' if step.done else 'Build my profile' }}</button>
       </form>
       {% endif %}
 
@@ -129,7 +130,7 @@
           </div>
           {% endfor %}
           <div class="actions">
-            <button class="primary" name="action" value="finish" {% if busy %}disabled{% endif %}>Save my answers</button>
+            <button class="primary" name="action" value="finish" {{ lock(step) }}>Save my answers</button>
             {% if not step.done %}<button name="action" value="skip">Skip for now</button>{% endif %}
           </div>
         </form>
@@ -157,7 +158,7 @@
         <p>Makes sure the programs, your profile, your settings and the safety rules are all in place. Takes under a minute.</p>
       {% endif %}
       {% if not (step.task and step.task.running) %}
-      <form method="post" action="/setup/check"><button class="{{ 'primary' if step.state == 'current' else '' }}" {% if busy %}disabled{% endif %} data-tour="setup-check-run">{{ 'Check again' if step.info['items'] else 'Check everything' }}</button></form>
+      <form method="post" action="/setup/check"><button class="{{ 'primary' if step.state == 'current' else '' }}" {{ lock(step) }} data-tour="setup-check-run">{{ 'Check again' if step.info['items'] else 'Check everything' }}</button></form>
       {% endif %}
 
     {% elif step.key == 'test' %}
@@ -165,20 +166,26 @@
       {% if step.done %}<p>Done. See what it found on the <a href="/runs">Runs</a> page.</p>
       {% elif not (step.task and step.task.running) %}<p>Searches the job sites and scores what it finds, without writing any CVs yet, so you can see if it's looking in the right places. It can take a while.</p>{% endif %}
       {% if not (step.task and step.task.running) %}
-      <form method="post" action="/setup/test-search"><button class="{{ 'primary' if step.state == 'current' else '' }}" {% if busy or not flow.trusted %}disabled{% endif %} data-tour="setup-test-run">{{ 'Run another test' if step.done else 'Run a test search' }}</button></form>
+      <form method="post" action="/setup/test-search"><button class="{{ 'primary' if step.state == 'current' else '' }}" {{ lock(step) }} data-tour="setup-test-run">{{ 'Run another test' if step.done else 'Run a test search' }}</button></form>
       {% endif %}
 
     {% elif step.key == 'daily' %}
       {{ task_box(step) }}
       {% if step.done %}
         <p>On. Every day at <strong>{{ step.info.time }}</strong> it searches and writes CVs and cover letters for the best matches.</p>
-        <form method="post" action="/setup/pause"><button {% if busy %}disabled{% endif %} data-tour="setup-daily-pause">Pause the daily search</button></form>
+        <form method="post" action="/setup/pause"><button {{ lock(step) }} data-tour="setup-daily-pause">Pause the daily search</button></form>
       {% elif not (step.task and step.task.running) %}
         <p>{% if step.info.time %}Every day at <strong>{{ step.info.time }}</strong>{% else %}Every day{% endif %} it will search and write a CV and cover letter for each good match. It never applies or sends anything for you.</p>
-        <form method="post" action="/setup/start"><button class="{{ 'primary' if step.state == 'current' else '' }}" {% if busy or not flow.trusted %}disabled{% endif %} data-tour="setup-daily-start">Start every day</button></form>
+        <form method="post" action="/setup/start"><button class="{{ 'primary' if step.state == 'current' else '' }}" {{ lock(step) }} data-tour="setup-daily-start">Start every day</button></form>
       {% endif %}
     {% endif %}
 
+    {% if step.blocked %}
+      <p class="blocked" id="why-{{ step.key }}" data-tour="setup-{{ step.key }}-blocked">
+        <span aria-hidden="true">✦</span> {{ step.blocked }}
+        <a href="#step-{{ step.blocked_by }}">Go to step {{ flow.step(step.blocked_by).number }}</a>
+      </p>
+    {% endif %}
     </div>
   </li>
 {% endfor %}

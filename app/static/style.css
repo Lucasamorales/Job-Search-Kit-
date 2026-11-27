@@ -351,3 +351,7 @@ footer .quit button { font-size: 20px; padding: 0 14px 3px; }
 .listcount + .joblist { margin-top: 14px; }
 .listcount + table, .filterbar + .panel { margin-top: 18px; }
 .pager { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 28px; color: var(--on-dark); font: 400 26px/1 var(--display); text-shadow: 2px 2px 0 #000; }
+
+/* why a step's button is locked, with a link to the step to do first */
+.blocked { margin: 12px 0 0; padding: 6px 12px; color: var(--on-badge); background: var(--dither-dark), #5a3a12; box-shadow: var(--px3); font-size: 16px; }
+.blocked a { color: #f4c84a; margin-left: 6px; }

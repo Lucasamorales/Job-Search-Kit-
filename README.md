@@ -27,7 +27,7 @@ From then on, open it from the **Job Search Kit** icon on your desktop or in the
 
 - **Daily search** on the job sites you pick (LinkedIn, freehire, Himalayas, We Work Remotely, Remote OK, plus Latin American and Danish boards you can turn on), or through web search for any other site.
 - **A score for every posting** (0-100) against your skills, experience, location and languages, with the reasons.
-- **A tailored CV and cover letter** as PDFs for each job that passes your filters, checked against your real profile so nothing is invented. Pick the 2-page CV or a 1-page CV.
+- **A tailored CV and cover letter** as PDFs for each job that passes your filters, checked against your real profile so nothing is invented.
 - **Form answers** for the usual application questions, and **1-2 people to contact** per job (recruiter, hiring manager or founder, from public sources) with a short LinkedIn note and email draft. Nothing is ever sent.
 - **One spreadsheet** (Excel, or Google Sheets through Google Drive) with a *To Apply* list. Pick **Applied** or **Skip** next to a job and it moves to your *Applications* history the next time it updates.
 - **Optional email check**: it can spot "thanks for applying" emails in Gmail and match them to your list. Read-only (see [Safety](#safety-and-privacy)).

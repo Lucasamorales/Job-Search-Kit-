@@ -126,6 +126,11 @@ def _pdf(text: str) -> bytes:
 
 
 # Shaped like the files the daily run writes (08-application-forms.md, daily-run.md); a made-up person.
+# Claude writes each answer paragraph on one line, so Copy pastes it without stray line breaks.
+DEMO_WHY = (
+    "Your team turns messy operations data into decisions people act on the same week, "
+    "which is the part of my reporting work I enjoy most."
+)
 DEMO_ANSWERS = """APPLICATION ANSWERS - {company}, {role}
 Apply on: https://jobs.example.com/apply
 Found via: LinkedIn
@@ -142,7 +147,7 @@ LinkedIn Profile: https://www.linkedin.com/in/alex-demo
 
 ------------------------------------------------------------------
 Why do you want to work at {company}?
-Your team turns messy operations data into decisions people act on the same week, which is the part of my reporting work I enjoy most.
+{why}
 [NOTE TO SELF: mention the weekly dashboard if they ask for an example.]
 
 ------------------------------------------------------------------
@@ -216,7 +221,9 @@ def build_demo_workspace(root: Path) -> Path:
         (root / cv).write_bytes(_pdf(f"CV for {job['company']} - {job['role']}"))
         (root / cover).write_bytes(_pdf(f"Cover letter for {job['company']}"))
         answers = folder / "answers.txt"
-        answers.write_text(DEMO_ANSWERS.format(company=job["company"], role=job["role"]), encoding="utf-8")
+        answers.write_text(
+            DEMO_ANSWERS.format(company=job["company"], role=job["role"], why=DEMO_WHY), encoding="utf-8"
+        )
         outreach = folder / "outreach.md"
         outreach.write_text(DEMO_OUTREACH.format(company=job["company"], role=job["role"]), encoding="utf-8")
         record = {

@@ -49,7 +49,7 @@ def test_job_detail_shows_contacts_gaps_and_drafts(client: TestClient) -> None:
     assert "guessed, verify" in text
     assert "Requirements you don't meet yet" in text
     assert "dbt" in text
-    assert "LinkedIn note" in text
+    assert "LinkedIn connection note" in text
     assert "I applied" in text
 
 
@@ -58,7 +58,7 @@ def test_job_detail_mark_returns_to_the_job(client: TestClient, demo_root: Path)
     assert response.headers["location"].startswith("/jobs/hooli_analytics_engineer?notice=marked")
     assert status_of(demo_root, "hooli_analytics_engineer") == "applied"
     text = client.get(response.headers["location"]).text
-    assert "I applied" not in text
+    assert ">I applied</button>" not in text  # the button, not the draft email's words
 
 
 def test_job_detail_unknown(client: TestClient) -> None:

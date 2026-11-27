@@ -7,9 +7,9 @@ from pathlib import Path
 from fastapi.testclient import TestClient
 
 from app.answers import parse_answers, parse_outreach
-from app.demo import DEMO_ANSWERS, DEMO_OUTREACH
+from app.demo import DEMO_ANSWERS, DEMO_OUTREACH, DEMO_WHY
 
-ANSWERS = DEMO_ANSWERS.format(company="Initech", role="Data Analyst")
+ANSWERS = DEMO_ANSWERS.format(company="Initech", role="Data Analyst", why=DEMO_WHY)
 
 
 def test_sections_questions_fields_and_notes() -> None:

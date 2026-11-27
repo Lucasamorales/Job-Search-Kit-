@@ -1,9 +1,11 @@
 {% extends "base.html" %}
 {% block content %}
 <p class="small"><a href="{{ '/to-apply' if job.status == 'drafted' else '/applications' }}">← Back</a></p>
+<div class="pagehead">
 <h1>{{ job.company }} · {{ job.role }}</h1>
 <p><span class="badge {{ 'warn' if job.status == 'drafted' else '' }}">{{ job.status_label }}</span>
   {% if job.score is not none %}<span class="badge">score {{ job.score }}</span>{% endif %}</p>
+</div>
 
 <div class="detail">
   <section class="panel">

@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Applications</h1>
-<p class="muted">Everything prepared or sent. Change the status when something happens.</p>
+<div class="pagehead">
+  <h1>Applications</h1>
+  <p class="muted">Everything prepared or sent. Change the status when something happens.</p>
+</div>
 
 {% if problems %}
 <section class="panel warnbox"><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></section>

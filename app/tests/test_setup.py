@@ -257,6 +257,7 @@ def test_tour_anchors_exist(client: TestClient) -> None:
         "/": ["overview-counts", "overview-best-matches", "overview-sync"],
         "/to-apply": ["to-apply-list", "job-open-posting", "job-cv", "job-mark-applied", "job-mark-skip"],
         "/applications": ["applications-list", "application-status"],
+        "/runs": ["runs-list", "runs-open-log"],
         "/settings": ["settings-form", "settings-search", "settings-save"],
     }
     for url, anchors in pages.items():

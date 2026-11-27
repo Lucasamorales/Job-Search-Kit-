@@ -1,3 +1,5 @@
 # Fork-local .gitignore negations reviewed for this kit (see tools/security_guards.py).
 # profile/ holds personal settings and is ignored; only its README is shared.
 !profile/README.md
+# The dashboard theme's images (background, tour portrait); every other .png stays ignored.
+!app/static/img/*.png

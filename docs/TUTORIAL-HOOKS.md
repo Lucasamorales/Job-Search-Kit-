@@ -1,7 +1,7 @@
 # Guided tour: hooks for the front end
 
-The dashboard has no tour yet. These are the fixed points one can be built on without touching the
-Python side.
+The tour is `app/static/tour.js` (the wizard; its steps are in `TOURS`). These are the fixed points it is
+built on, so it never needs the Python side.
 
 ## Loading it
 
@@ -44,6 +44,7 @@ Python side.
 | Overview | `overview-counts`, `overview-best-matches`, `overview-sync` |
 | To Apply | `to-apply-list`, and in each row `job-what-to-do`, `job-open-posting`, `job-cv`, `job-cover-letter`, `job-form-answers`, `job-contacts`, `job-mark-applied`, `job-mark-skip` |
 | Applications | `applications-list`, and in each row `application-status`, `application-status-save` |
+| Runs | `runs-list`, and in each row `runs-open-log` |
 | Settings | `settings-form`, `settings-<group>` (`about`, `search`, `sites`, `filters`, `writing`, `tracker`, `email`, `schedule`), `settings-save`, `settings-spreadsheet-sync` |
 
 Row anchors repeat on every row: `document.querySelector` picks the first job, which is the best match.

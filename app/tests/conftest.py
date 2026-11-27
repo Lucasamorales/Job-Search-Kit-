@@ -105,13 +105,30 @@ def post(client: TestClient, url: str, data: dict[str, str] | None = None) -> ht
     return response
 
 
-@pytest.fixture
-def page() -> Iterator[Page]:
+TOUR_PAGES = ("setup", "overview", "to-apply", "applications", "runs", "settings")
+
+
+def _browser_page(tour_seen: bool) -> Iterator[Page]:
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
         context = browser.new_context(viewport={"width": 1280, "height": 900})
+        if tour_seen:
+            # The tour opens by itself on a first visit and dims the page; flows that click through
+            # the dashboard start as a returning user.
+            seen = "{" + ",".join(f'"{p}":1' for p in TOUR_PAGES) + "}"
+            context.add_init_script(f"localStorage.setItem('jsk-tour-seen', '{seen}')")
         yield context.new_page()
         browser.close()
+
+
+@pytest.fixture
+def page() -> Iterator[Page]:
+    yield from _browser_page(tour_seen=True)
+
+
+@pytest.fixture
+def first_visit_page() -> Iterator[Page]:
+    yield from _browser_page(tour_seen=False)
 
 
 @pytest.fixture

@@ -3,11 +3,13 @@
 python scripts/drive.py                 every page in the feature map
 python scripts/drive.py / /to-apply     just these routes
 python scripts/drive.py --tag before    prefix the file names (before/after comparisons)
+python scripts/drive.py --tour           first visit: each page opens with the wizard tour
 """
 
 from __future__ import annotations
 
 import argparse
+import json
 import re
 import sys
 import tempfile
@@ -25,6 +27,7 @@ from app.settings import AppSettings  # noqa: E402
 
 ARTIFACTS = ROOT / "artifacts"
 DEFAULT_ROUTES = [
+    "/setup",
     "/",
     "/to-apply",
     "/applications",
@@ -45,19 +48,25 @@ def main(argv: list[str] | None = None) -> int:
     )
     parser.add_argument("routes", nargs="*", default=DEFAULT_ROUTES)
     parser.add_argument("--tag", default="")
+    parser.add_argument("--tour", action="store_true", help="show each page's guided tour")
     args = parser.parse_args(argv)
 
     ARTIFACTS.mkdir(exist_ok=True)
     root = build_demo_workspace(Path(tempfile.mkdtemp(prefix="jobkit-drive-")))
     sock = bind("127.0.0.1", 0)
     port = sock.getsockname()[1]
-    server = make_server(create_app(AppSettings(root=root, port=port)))
+    server = make_server(create_app(AppSettings(root=root, port=port, demo=True)))
     thread = serve_in_thread(server, sock)
     problems: list[str] = []
     try:
         with sync_playwright() as pw:
             browser = pw.chromium.launch()
-            page = browser.new_context(viewport={"width": 1280, "height": 900}).new_page()
+            context = browser.new_context(viewport={"width": 1280, "height": 900})
+            if not args.tour:
+                pages = ["setup", "overview", "to-apply", "applications", "runs", "settings"]
+                seen = json.dumps(dict.fromkeys(pages, 1))
+                context.add_init_script(f"localStorage.setItem('jsk-tour-seen', '{seen}')")
+            page = context.new_page()
 
             def on_console(msg: ConsoleMessage) -> None:
                 if msg.type in ("error", "warning"):

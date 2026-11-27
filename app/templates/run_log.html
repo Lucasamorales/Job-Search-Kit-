@@ -1,6 +1,6 @@
 {% extends "base.html" %}
 {% block content %}
 <p class="small"><a href="/runs">← All runs</a></p>
-<h1>Run {{ run_id }}</h1>
+<div class="pagehead"><h1>Run {{ run_id }}</h1></div>
 <pre class="log">{{ log_text }}</pre>
 {% endblock %}

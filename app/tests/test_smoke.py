@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from playwright.sync_api import ConsoleMessage, Page, expect
+from playwright.sync_api import ConsoleMessage, FilePayload, Page, expect
 
 
 @pytest.mark.smoke
@@ -20,12 +20,12 @@ def test_main_flow(page: Page, live_url: str) -> None:
 
     page.get_by_role("link", name="To Apply", exact=True).click()
     expect(page.get_by_role("heading", name="To Apply")).to_be_visible()
-    row = page.locator('tr[data-job="initech_data_analyst"]')
+    row = page.locator('[data-job="initech_data_analyst"]')
     expect(row).to_be_visible()
 
     row.get_by_role("button", name="Applied").click()
     expect(page.get_by_role("status")).to_have_text("Initech · Data Analyst marked Applied.")
-    expect(page.locator('tr[data-job="initech_data_analyst"]')).to_have_count(0)
+    expect(page.locator('[data-job="initech_data_analyst"]')).to_have_count(0)
 
     page.get_by_role("link", name="Applications", exact=True).click()
     applied_row = page.locator('tr[data-job="initech_data_analyst"]')
@@ -43,9 +43,61 @@ def test_main_flow(page: Page, live_url: str) -> None:
 
 @pytest.mark.smoke
 @pytest.mark.parametrize(
-    "path", ["/", "/to-apply", "/applications", "/jobs/hooli_analytics_engineer", "/runs"]
+    "path",
+    ["/", "/setup", "/to-apply", "/applications", "/jobs/hooli_analytics_engineer", "/runs", "/settings"],
 )
 def test_pages_fit_a_phone_screen(page: Page, live_url: str, path: str) -> None:
     page.set_viewport_size({"width": 390, "height": 844})
     page.goto(f"{live_url}{path}")
     assert page.evaluate("document.documentElement.scrollWidth") <= 390
+
+
+@pytest.mark.smoke
+def test_the_wizard_tour_opens_on_a_first_visit(first_visit_page: Page, live_url: str) -> None:
+    page = first_visit_page
+    page.goto(f"{live_url}/")
+    dialog = page.get_by_role("dialog", name="Tutorial")
+    expect(dialog).to_be_visible()
+    expect(dialog.locator(".tour-title")).to_have_text("Your scoreboard")
+    expect(page.locator('[data-tour="overview-counts"]')).to_have_class("cards tour-lit")
+    expect(dialog.get_by_role("button", name="Back")).to_be_hidden()
+
+    dialog.get_by_role("button", name="Continue").click()
+    expect(dialog.locator(".tour-count")).to_have_text("2 / 3")
+    page.keyboard.press("Escape")
+    expect(dialog).to_have_count(0)
+
+    page.reload()  # seen once: a returning visit stays quiet until the ? tab is pressed
+    expect(page.get_by_role("dialog", name="Tutorial")).to_have_count(0)
+    page.get_by_role("button", name="Tutorial for this page").click()
+    expect(page.get_by_role("dialog", name="Tutorial")).to_be_visible()
+
+
+@pytest.mark.smoke
+def test_cv_picker_shows_the_file_and_unlocks_upload(page: Page, live_url: str) -> None:
+    page.goto(f"{live_url}/setup")
+    upload = page.locator('[data-tour="setup-cv-upload"]')
+    expect(upload).to_be_disabled()
+    cv: FilePayload = {"name": "maria-cv.pdf", "mimeType": "application/pdf", "buffer": b"%PDF-1.4\n"}
+    page.locator("#cv-file").set_input_files(files=cv)
+    expect(page.locator(".filepick-name")).to_have_text("maria-cv.pdf")
+    expect(page.locator(".filepick")).to_have_class("filepick has-file")
+    expect(upload).to_be_enabled()
+
+
+@pytest.mark.smoke
+def test_pages_load_nothing_from_the_internet(first_visit_page: Page, live_url: str) -> None:
+    """The footer promises everything stays on this computer, so fonts, images and scripts are local."""
+    page = first_visit_page
+    requested: list[str] = []
+    page.on("request", lambda request: requested.append(request.url))
+    for path in ("/setup", "/", "/to-apply", "/settings"):
+        page.goto(f"{live_url}{path}")
+        page.wait_for_load_state("networkidle")
+    assert requested
+    assert [url for url in requested if not url.startswith(live_url)] == []
+    page.evaluate("document.fonts.ready")
+    assert page.evaluate("document.fonts.check('24px \"Jersey 10\"')")
+    assert page.evaluate("document.fonts.check('600 17px \"Pixelify Sans\"')")
+    loaded = page.evaluate("[...document.fonts].filter(f => f.status === 'loaded').map(f => f.family)")
+    assert {"Jersey 10", "Pixelify Sans"} <= {name.strip('"') for name in loaded}

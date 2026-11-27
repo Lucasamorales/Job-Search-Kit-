@@ -11,8 +11,10 @@
   {% endif %}
 {% endmacro %}
 
-<h1>Set up</h1>
-<p class="muted">Do these once, in order. Each step turns green when it's done.</p>
+<div class="pagehead">
+  <h1>Set up</h1>
+  <p class="muted">Do these once, in order. Each step turns green when it's done.</p>
+</div>
 
 {% if flow.demo %}<p class="flash warn">This is the demo. You can look around, but buttons that start programs are turned off.</p>{% endif %}
 {% if setup_flash %}<p class="flash {{ setup_flash_kind }}" role="status">{{ setup_flash }}</p>{% endif %}
@@ -52,10 +54,26 @@
     {% elif step.key == 'cv' %}
       {% if step.info.files %}<p>Your CV: <strong>{{ step.info.files[0].name }}</strong></p>{% else %}<p>Choose your CV as a PDF file.</p>{% endif %}
       <form method="post" action="/setup/cv" enctype="multipart/form-data" class="actions">
-        <label class="visually-hidden" for="cv-file">CV file</label>
-        <input id="cv-file" type="file" name="cv" accept=".pdf,application/pdf" required data-tour="setup-cv-file">
-        <button class="{{ 'primary' if step.state == 'current' else '' }}" data-tour="setup-cv-upload">{{ 'Use this CV' if not step.done else 'Replace it' }}</button>
+        <label class="filepick">
+          <input id="cv-file" type="file" name="cv" accept=".pdf,application/pdf" required data-tour="setup-cv-file" aria-label="CV file">
+          <span class="filepick-btn">Choose PDF…</span>
+          <span class="filepick-name">No file chosen</span>
+        </label>
+        <button class="primary" data-tour="setup-cv-upload" disabled>{{ 'Use this CV' if not step.done else 'Replace it' }}</button>
       </form>
+      <script>
+        (() => {
+          const input = document.getElementById("cv-file");
+          const pick = input.closest(".filepick");
+          const upload = input.form.querySelector('[data-tour="setup-cv-upload"]');
+          input.addEventListener("change", () => {
+            const file = input.files[0];
+            pick.querySelector(".filepick-name").textContent = file ? file.name : "No file chosen";
+            pick.classList.toggle("has-file", Boolean(file));
+            upload.disabled = !file;
+          });
+        })();
+      </script>
 
     {% elif step.key == 'profile' %}
       {{ task_box(step) }}

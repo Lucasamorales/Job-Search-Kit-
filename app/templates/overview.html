@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block content %}
 <div class="titlebar">
-  <div><h1>Overview</h1><p class="muted">Your job search at a glance.</p></div>
+  <div class="pagehead"><h1>Overview</h1><p class="muted">Your job search at a glance.</p></div>
   <form method="post" action="/sync"><button data-tour="overview-sync">Update spreadsheet</button></form>
 </div>
 
@@ -29,7 +29,7 @@
 {% if top %}
 <ul class="toplist" data-tour="overview-best-matches">
   {% for job in top %}
-  <li><span class="score">{{ job.score if job.score is not none else '–' }}</span>
+  <li><span class="quest" aria-hidden="true">QUEST</span><span class="score">{{ job.score if job.score is not none else '–' }}</span>
     <a href="/jobs/{{ job.id }}">{{ job.company }} · {{ job.role }}</a>
     <span class="muted small">{{ job.what_to_do }}</span></li>
   {% endfor %}

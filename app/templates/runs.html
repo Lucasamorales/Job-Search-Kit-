@@ -1,7 +1,9 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Runs</h1>
-<p class="muted">Each daily search, newest first. Open a log to see the full report.</p>
+<div class="pagehead">
+  <h1>Runs</h1>
+  <p class="muted">Each daily search, newest first. Open a log to see the full report.</p>
+</div>
 
 {% if not runs %}
 <section class="panel empty">
@@ -9,7 +11,7 @@
   <p>Runs appear here after the first daily search (or a practice run).</p>
 </section>
 {% else %}
-<table>
+<table data-tour="runs-list">
   <thead><tr><th>Run</th><th>Mode</th><th>Result</th><th>Found</th><th>Scored</th><th>Drafted</th><th>Log</th></tr></thead>
   <tbody>
   {% for run in runs %}
@@ -22,7 +24,7 @@
       <td>{{ run.summary.get('found', '–') }}</td>
       <td>{{ run.summary.get('scored', '–') }}</td>
       <td>{{ run.summary.get('drafted', '–') }}</td>
-      <td>{% if has_log(run.id) is not none %}<a href="/runs/{{ run.id }}">Open log</a>{% else %}<span class="muted">–</span>{% endif %}</td>
+      <td>{% if has_log(run.id) is not none %}<a href="/runs/{{ run.id }}" data-tour="runs-open-log">Open log</a>{% else %}<span class="muted">–</span>{% endif %}</td>
     </tr>
   {% endfor %}
   </tbody>

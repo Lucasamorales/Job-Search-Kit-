@@ -130,3 +130,5 @@ runs/
 
 # Dashboard screenshots from scripts/drive.py
 artifacts/
+# dashboard theme images (background, tour portrait)
+!app/static/img/*.png

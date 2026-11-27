@@ -21,6 +21,8 @@ Job Search Kit is an app built on [AI Job Search](https://github.com/ai-job-sear
 
 From then on, open it from the **Job Search Kit** icon on your desktop or in the Start menu.
 
+**Code signing:** Windows releases are signed through SignPath Foundation's free program for open-source projects. Free code signing provided by [SignPath.io](https://signpath.io), certificate by [SignPath Foundation](https://signpath.org). Signing starts with the first release after the project is approved; earlier releases are unsigned. See the [code signing policy](docs/CODE_SIGNING_POLICY.md), which also says what the app connects to.
+
 **You need:** Windows 10 or 11, a paid Claude account (Pro or Max, or Anthropic API credits) and your CV as a PDF.
 
 ## What you get
@@ -42,7 +44,7 @@ From then on, open it from the **Job Search Kit** icon on your desktop or in the
 
 ### Making a release (for whoever maintains the kit)
 
-Push a version tag: `git tag v1.0.0`, then `git push origin v1.0.0`. The **Release** workflow runs the full verify on Windows, builds the installer (`scripts/build_installer.py`) and publishes it as a GitHub Release, which the download link above always points to. To build it on your own computer you need Inno Setup 6; the installer lands in `build/`.
+Push a version tag: `git tag v1.0.0`, then `git push origin v1.0.0`. The **Release** workflow runs the full verify on Windows, builds the installer (`scripts/build_installer.py`) and publishes it as a GitHub Release, which the download link above always points to. Once the repository has the SignPath settings (see the end of the [code signing policy](docs/CODE_SIGNING_POLICY.md)), the workflow signs the installer through SignPath before publishing it, and each signed release says so. To build it on your own computer you need Inno Setup 6; the installer lands in `build/`.
 
 ## The dashboard
 

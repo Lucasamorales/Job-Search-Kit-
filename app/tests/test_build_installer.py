@@ -90,3 +90,20 @@ def test_files_section_entries() -> None:
     assert lines[3].startswith(
         'Source: "..\\build\\payload\\odd\\{{name}.txt"'
     )  # a literal brace is not an Inno constant
+
+
+def test_the_release_workflow_pins_actions_and_signs_only_when_set_up() -> None:
+    import re
+
+    import yaml
+
+    workflow = ROOT / ".github" / "workflows" / "release.yml"
+    text = workflow.read_text(encoding="utf-8")
+    for uses in re.findall(r"uses:\s*(\S+)", text):
+        assert re.fullmatch(r"[\w.-]+/[\w.-]+@[0-9a-f]{40}", uses), f"not pinned to a commit: {uses}"
+    steps = yaml.safe_load(text)["jobs"]["installer"]["steps"]
+    signing = [s for s in steps if "SignPath" in s.get("name", "") or "signed" in s.get("name", "")]
+    assert len(signing) == 3
+    assert all(s.get("if") == "env.SIGN == 'true'" for s in signing)
+    assert "vars.SIGNPATH_ORGANIZATION_ID" in yaml.safe_load(text)["jobs"]["installer"]["env"]["SIGN"]
+    assert "Free code signing provided by" in text  # SignPath Foundation's attribution on signed releases

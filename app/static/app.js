@@ -20,6 +20,32 @@
     document.querySelectorAll(".is-working").forEach((b) => { b.classList.remove("is-working"); b.removeAttribute("aria-busy"); });
   });
 
+  // ---------- Copy buttons (form answers, message drafts) ----------
+  async function toClipboard(text) {
+    try { await navigator.clipboard.writeText(text); return true; } catch (e) { /* older engines: fall back */ }
+    const area = document.createElement("textarea");
+    area.value = text;
+    area.setAttribute("readonly", "");
+    area.style.position = "fixed";
+    area.style.opacity = "0";
+    document.body.append(area);
+    area.select();
+    const done = document.execCommand("copy");
+    area.remove();
+    return done;
+  }
+  document.addEventListener("click", async (event) => {
+    const button = event.target instanceof Element && event.target.closest("button.copy");
+    if (!button) return;
+    const label = button.dataset.label || button.textContent;
+    button.dataset.label = label;
+    const copied = await toClipboard(button.dataset.copy || "");
+    button.textContent = copied ? "Copied ✓" : "Select and copy it";
+    button.classList.toggle("copied", copied);
+    clearTimeout(button._reset);
+    button._reset = setTimeout(() => { button.textContent = label; button.classList.remove("copied"); }, 1800);
+  });
+
   // ---------- a step that is running ----------
   const LORE = {
     "profile-build": [

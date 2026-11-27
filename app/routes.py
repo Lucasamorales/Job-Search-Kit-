@@ -12,6 +12,7 @@ from jobkit import store, tracker
 from jobkit.io_util import LockedError, run_lock
 
 from app import data, listing
+from app.answers import parse_answers, parse_outreach
 from app.server import render
 
 log = logging.getLogger("app.routes")
@@ -212,6 +213,28 @@ async def job_detail(request: Request, job_id: str) -> HTMLResponse:
         "to-apply" if job.status == "drafted" else "applications",
         job=job,
         outreach=data.outreach_text(job),
+        drafts=parse_outreach(data.outreach_text(job) or "")[1],
+    )
+
+
+@router.get("/jobs/{job_id}/answers", response_class=HTMLResponse)
+async def job_answers(request: Request, job_id: str) -> HTMLResponse:
+    """The job's form answers and message drafts as cards with Copy buttons."""
+    job = data.get_job(job_id)
+    if job is None:
+        raise HTTPException(
+            status_code=404, detail="That application does not exist (it may have been removed)."
+        )
+    answers_text = data.read_text_file(job.answers_file)
+    outreach = data.outreach_text(job)
+    return page(
+        request,
+        "answers.html",
+        f"{job.company} · Form answers",
+        "to-apply" if job.status == "drafted" else "applications",
+        job=job,
+        answers=parse_answers(answers_text) if answers_text else None,
+        drafts=parse_outreach(outreach)[1] if outreach else [],
     )
 
 

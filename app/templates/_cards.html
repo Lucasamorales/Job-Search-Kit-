@@ -1,0 +1,42 @@
+{# Copyable answer and message cards (app/answers.py). The Copy buttons are wired in static/app.js. #}
+
+{% macro copy(text, label="Copy") %}<button type="button" class="copy" data-copy="{{ text }}">{{ label }}</button>{% endmacro %}
+
+{% macro answer_cards(answers) %}
+{% for section in answers.sections %}
+  {% if section.title %}<h2 class="cardsection">{{ section.title | title_case }}</h2>{% endif %}
+  <div class="answercards">
+  {% for card in section.cards %}
+    <article class="panel answercard" data-tour="{{ 'answer-card' if loop.first and loop.first }}">
+      {% if card.question %}<div class="answercard-q">{{ card.question }}</div>{% endif %}
+      {% if card.answer %}
+        <div class="answercard-a">{{ card.answer | rich }}</div>
+        <div class="answercard-actions">{{ copy(card.answer | plain) }}</div>
+      {% endif %}
+      {% if card.fields %}
+        <dl class="fieldrows">
+        {% for label, value in card.fields %}
+          <dt>{{ label }}</dt><dd><span>{{ value | rich }}</span>{{ copy(value | plain) }}</dd>
+        {% endfor %}
+        </dl>
+      {% endif %}
+      {% for note in card.notes %}
+        <p class="selfnote"><strong>Note to self</strong> (not for the form): {{ note }}</p>
+      {% endfor %}
+    </article>
+  {% endfor %}
+  </div>
+{% endfor %}
+{% endmacro %}
+
+{% macro draft_cards(drafts) %}
+<div class="answercards">
+{% for draft in drafts %}
+  <article class="panel answercard">
+    <div class="answercard-q">{{ draft.title }}</div>
+    <div class="answercard-a">{{ draft.text | rich }}</div>
+    {% if draft.copyable %}<div class="answercard-actions">{{ copy(draft.text | plain) }}</div>{% endif %}
+  </article>
+{% endfor %}
+</div>
+{% endmacro %}

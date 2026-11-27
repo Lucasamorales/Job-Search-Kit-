@@ -36,7 +36,7 @@ def test_main_flow(page: Page, live_url: str) -> None:
 
     applied_row.get_by_role("link", name="Initech").click()
     expect(page.get_by_role("heading", name="Initech · Data Analyst")).to_be_visible()
-    expect(page.get_by_text("Ana Example")).to_be_visible()
+    expect(page.locator("table").get_by_text("Ana Example")).to_be_visible()  # the contacts table
 
     page.get_by_role("link", name="Overview", exact=True).click()
     page.get_by_role("button", name="Update spreadsheet").click()
@@ -193,3 +193,17 @@ def test_a_running_step_ticks_and_shows_what_claude_is_doing(demo_root: Path) ->
     finally:
         server.should_exit = True
         thread.join()
+
+
+@pytest.mark.smoke
+def test_copy_puts_the_answer_on_the_clipboard(page: Page, live_url: str) -> None:
+    page.context.grant_permissions(["clipboard-read", "clipboard-write"], origin=live_url)
+    page.goto(f"{live_url}/to-apply")
+    page.locator('[data-job="initech_data_analyst"]').get_by_role("link", name="Form answers").click()
+    expect(page.get_by_role("heading", name="Form answers")).to_be_visible()
+    card = page.locator(".answercard", has_text="Why do you want to work at Initech?")
+    card.get_by_role("button", name="Copy").click()
+    expect(card.get_by_role("button", name="Copied")).to_be_visible()
+    copied = page.evaluate("navigator.clipboard.readText()")
+    assert copied.startswith("Your team turns messy operations data")
+    assert "NOTE TO SELF" not in copied

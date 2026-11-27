@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_cards.html" import draft_cards %}
 {% block content %}
 <p class="small"><a href="{{ '/to-apply' if job.status == 'drafted' else '/applications' }}">← Back</a></p>
 <div class="pagehead">
@@ -36,7 +37,7 @@
       {% if job.link %}<a href="{{ job.link }}" target="_blank" rel="noopener noreferrer">Open posting</a>{% endif %}
       {% set cv = file_href(job.cv_pdf) %}{% if cv %}<a href="{{ cv }}" target="_blank">CV</a>{% endif %}
       {% set letter = file_href(job.cover_pdf) %}{% if letter %}<a href="{{ letter }}" target="_blank">Cover letter</a>{% endif %}
-      {% set answers = file_href(job.answers_file) %}{% if answers %}<a href="{{ answers }}" target="_blank">Form answers</a>{% endif %}
+      {% if file_href(job.answers_file) or job.outreach_file %}<a href="/jobs/{{ job.id }}/answers">Form answers</a>{% endif %}
     </p>
   </section>
 </div>
@@ -72,7 +73,7 @@
 <h2>Message drafts</h2>
 {% if outreach %}
 <p class="muted small">Drafts only: nothing has been sent. Copy, adjust and send them yourself if you want.</p>
-<pre class="draft">{{ outreach }}</pre>
+{{ draft_cards(drafts) }}
 {% else %}
 <p class="muted">No message drafts for this job.</p>
 {% endif %}

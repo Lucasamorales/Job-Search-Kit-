@@ -49,7 +49,7 @@ Push a version tag: `git tag v1.0.0`, then `git push origin v1.0.0`. The **Relea
 Open the **Job Search Kit** icon (or double-click **`Open dashboard.bat`**) to see everything in the kit's own window (it stays on this computer, and closing the window closes the kit):
 
 - **Overview**: how many jobs are waiting, sent and in interview, the best matches, recent runs, and anything to fix.
-- **To Apply**: every prepared job with its CV, cover letter, form answers and contacts. Press **Applied** or **Skip** when you're done with one.
+- **To Apply**: every prepared job with its CV, cover letter, form answers and contacts. **Form answers** opens each answer on its own card with a **Copy** button, ready to paste into the application form. Press **Applied** or **Skip** when you're done with one.
 - **Applications**: your full history; change a status when you hear back.
 - **Runs** and **Settings**: what each daily run did, and every setting, which you can change there.
 - **Set up**: the first-time steps, and buttons to check everything, run a test search, and start or pause the daily search.

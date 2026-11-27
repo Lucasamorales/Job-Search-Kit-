@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% from "_cards.html" import answer_cards, draft_cards %}
+{% block content %}
+<p class="small"><a href="/jobs/{{ job.id }}">← Back to {{ job.company }}</a></p>
+<div class="pagehead">
+  <h1>Form answers</h1>
+  <p class="muted">{{ job.company }} · {{ job.role }}. Press Copy, then paste it into the application form.</p>
+</div>
+
+{% if answers and not answers.empty %}
+  {% if answers.intro %}
+  <section class="panel answerintro">
+    {% for line in answers.intro %}{% if line %}<p>{{ line | rich }}</p>{% endif %}{% endfor %}
+  </section>
+  {% endif %}
+  <div data-tour="answers-list">{{ answer_cards(answers) }}</div>
+{% else %}
+<section class="panel empty">
+  <p><strong>No form answers for this job.</strong></p>
+  <p>The CV and cover letter are on the <a href="/jobs/{{ job.id }}">job's page</a>.</p>
+</section>
+{% endif %}
+
+{% if drafts %}
+<h2 id="messages">Messages you could send</h2>
+<p class="muted small">Drafts only: nothing has been sent. Copy, adjust and send them yourself if you want.</p>
+<div data-tour="answers-messages">{{ draft_cards(drafts) }}</div>
+{% endif %}
+{% endblock %}

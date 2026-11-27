@@ -394,3 +394,20 @@ body.is-sending::after { content: ""; position: fixed; left: 0; top: 0; height: 
 @keyframes toast-in { from { transform: translateX(120%); opacity: 0; } to { transform: none; opacity: 1; } }
 @keyframes toast-out { to { transform: translateX(120%); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .toast, .toast.leaving { animation: none; } }
+
+/* ---------- form answers and message drafts: copyable cards ---------- */
+h2.cardsection { margin: 34px 0 16px; padding: 4px 20px 6px; font-size: 34px; color: var(--amber); text-shadow: 2px 2px 0 #000; background: var(--dither-dark), var(--band); box-shadow: 0 -4px 0 #050302, 0 4px 0 #050302, -4px 0 0 #050302, 4px 0 0 #050302; }
+.answercards { display: grid; gap: 22px; }
+.answercard { display: flex; flex-direction: column; gap: 10px; }
+.answercard-q { font: 400 24px/1.1 var(--display); color: var(--ink-muted); }
+.answercard-a { white-space: pre-wrap; font-size: 17px; line-height: 1.5; padding: 10px 14px; background: var(--parch-field); box-shadow: var(--px3), inset 0 3px 0 #c9b383; overflow-wrap: anywhere; }
+.answercard-actions { display: flex; justify-content: flex-end; }
+.fieldrows { display: grid; grid-template-columns: max-content 1fr; gap: 8px 18px; margin: 0; align-items: center; }
+.fieldrows dt { font-weight: 600; color: var(--ink-muted); }
+.fieldrows dd { margin: 0; display: flex; gap: 12px; align-items: center; justify-content: space-between; padding: 4px 4px 4px 12px; background: var(--parch-field); box-shadow: var(--px3); overflow-wrap: anywhere; }
+button.copy { font-size: 20px; padding: 0 14px 3px; flex: none; }
+button.copy.copied { background: var(--ok); color: var(--on-badge); box-shadow: var(--px3), inset 0 -4px 0 #24361a; }
+.selfnote { margin: 0; padding: 6px 12px; font-size: 15px; color: var(--on-badge); background: var(--dither-dark), var(--neutral); box-shadow: var(--px3); }
+.answerintro p { margin: 0 0 4px; overflow-wrap: anywhere; }
+.pagehead + .answerintro, .pagehead + [data-tour="answers-list"] { margin-top: 30px; }
+@media (max-width: 760px) { .fieldrows { grid-template-columns: 1fr; } }

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import logging
 import os
+import re
 import time
 import uuid
 from collections.abc import Awaitable, Callable
@@ -15,6 +16,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.responses import HTMLResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
+from markupsafe import Markup, escape
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.logs import request_id
@@ -37,6 +39,33 @@ templates.env.globals["nav_items"] = [
     ("runs", "Runs", "/runs"),
     ("settings", "Settings", "/settings"),
 ]
+
+
+def _rich(text: str) -> Markup:
+    """Display text safely: escape it, then **bold** and http(s) links become markup."""
+    out = str(escape(text))
+    out = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", out)
+    out = re.sub(
+        r"(https?://[^\s<\"']+[^\s<\"'.,;:)])",
+        r'<a href="\1" target="_blank" rel="noopener noreferrer">\1</a>',
+        out,
+    )
+    return Markup(out)  # noqa: S704 - built from escaped text above
+
+
+def _plain(text: str) -> str:
+    """What Copy puts on the clipboard: the text without **bold** marks."""
+    return re.sub(r"\*\*(.+?)\*\*", r"\1", text)
+
+
+def _title_case(text: str) -> str:
+    """Section titles arrive in capitals (GREENHOUSE FORM); show them like the page's other headings."""
+    return text.capitalize() if text.isupper() else text
+
+
+templates.env.filters["rich"] = _rich
+templates.env.filters["plain"] = _plain
+templates.env.filters["title_case"] = _title_case
 # The guided tour is optional: base.html loads static/tour.js only once someone has written it.
 templates.env.globals["tour_script"] = (HERE / "static" / "tour.js").is_file()
 

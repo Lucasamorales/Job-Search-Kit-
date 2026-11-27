@@ -125,6 +125,62 @@ def _pdf(text: str) -> bytes:
     return bytes(out)
 
 
+# Shaped like the files the daily run writes (08-application-forms.md, daily-run.md); a made-up person.
+DEMO_ANSWERS = """APPLICATION ANSWERS - {company}, {role}
+Apply on: https://jobs.example.com/apply
+Found via: LinkedIn
+
+Nothing has been submitted. Copy what you need into the form.
+
+==================================================================
+APPLICATION FORM
+==================================================================
+First Name*: Alex
+Last Name*: Demo
+Email*: alex.demo@example.com
+LinkedIn Profile: https://www.linkedin.com/in/alex-demo
+
+------------------------------------------------------------------
+Why do you want to work at {company}?
+Your team turns messy operations data into decisions people act on the same week, which is the part of my reporting work I enjoy most.
+[NOTE TO SELF: mention the weekly dashboard if they ask for an example.]
+
+------------------------------------------------------------------
+What are your salary expectations?
+EUR 50,000 a year, open to discussing the full package.
+
+==================================================================
+STANDARD SHORT ANSWERS
+==================================================================
+How did you hear about us?
+LinkedIn
+"""
+
+DEMO_OUTREACH = """# Outreach - {company}
+
+Nothing here has been sent.
+
+## Contacts
+
+1. **Ana Example**, Talent Partner (company team page)
+
+## LinkedIn connection note
+
+Hi Ana, I just applied for the {role} role at {company} and would love to connect.
+
+## Cold email
+
+**Subject:** {role} application
+
+Hi Ana,
+
+I applied for the {role} role today. My reporting work cut a weekly report from two days to three hours.
+
+Best,
+Alex
+"""
+
+
 def build_demo_workspace(root: Path) -> Path:
     """Create the demo workspace under `root` and return it."""
     (root / "config").mkdir(parents=True, exist_ok=True)
@@ -160,14 +216,9 @@ def build_demo_workspace(root: Path) -> Path:
         (root / cv).write_bytes(_pdf(f"CV for {job['company']} - {job['role']}"))
         (root / cover).write_bytes(_pdf(f"Cover letter for {job['company']}"))
         answers = folder / "answers.txt"
-        answers.write_text(
-            f"Why {job['company']}?\nBecause the role matches my reporting work.\n", encoding="utf-8"
-        )
+        answers.write_text(DEMO_ANSWERS.format(company=job["company"], role=job["role"]), encoding="utf-8")
         outreach = folder / "outreach.md"
-        outreach.write_text(
-            f"## LinkedIn note\nHi, I just applied for the {job['role']} role at {job['company']}.\n",
-            encoding="utf-8",
-        )
+        outreach.write_text(DEMO_OUTREACH.format(company=job["company"], role=job["role"]), encoding="utf-8")
         record = {
             "posting_url": f"https://jobs.example.com/{job_id}",
             "apply_url": f"https://jobs.example.com/{job_id}/apply",

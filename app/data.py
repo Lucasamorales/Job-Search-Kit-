@@ -218,6 +218,12 @@ def file_href(relative: str | None) -> str | None:
     return "/files/" + Path(relative).as_posix()
 
 
+def read_text_file(relative: str | None) -> str | None:
+    """A kit text file the dashboard may show (same rules as /files), or None."""
+    path = resolve_file(relative) if relative else None
+    return path.read_text(encoding="utf-8", errors="replace") if path else None
+
+
 def outreach_text(job: Job) -> str | None:
     path = resolve_file(job.outreach_file) if job.outreach_file else None
     return path.read_text(encoding="utf-8", errors="replace") if path else None

@@ -32,7 +32,7 @@
       {% if job.link %}<a href="{{ job.link }}" target="_blank" rel="noopener noreferrer" data-tour="job-open-posting">Open posting</a>{% endif %}
       {% set cv = file_href(job.cv_pdf) %}{% if cv %}<a href="{{ cv }}" target="_blank" data-tour="job-cv">CV</a>{% endif %}
       {% set letter = file_href(job.cover_pdf) %}{% if letter %}<a href="{{ letter }}" target="_blank" data-tour="job-cover-letter">Cover letter</a>{% endif %}
-      {% set answers = file_href(job.answers_file) %}{% if answers %}<a href="{{ answers }}" target="_blank" data-tour="job-form-answers">Form answers</a>{% endif %}
+      {% if file_href(job.answers_file) or job.outreach_file %}<a href="/jobs/{{ job.id }}/answers" data-tour="job-form-answers">Form answers</a>{% endif %}
     </div>
     <div class="jobcard-contacts small" data-tour="job-contacts">
       {% for c in job.contacts %}

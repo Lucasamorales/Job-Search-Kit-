@@ -1,5 +1,22 @@
 {% extends "base.html" %}
-{% block head %}{% if flow.busy %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block head %}{% if flow.busy %}<noscript><meta http-equiv="refresh" content="5"></noscript>
+<script>
+  // While a step runs, check its progress quietly and reload only when something changed, instead of
+  // redrawing the whole page every few seconds.
+  (() => {
+    let last = null;
+    const check = async () => {
+      try {
+        const s = await (await fetch("/api/state", { headers: { Accept: "application/json" } })).json();
+        const now = JSON.stringify([s.busy, s.steps.map((x) => [x.state, x.task])]);
+        if (last !== null && now !== last) { location.reload(); return; }
+        last = now;
+      } catch (e) { /* the app is restarting or closed: try again next time */ }
+      setTimeout(check, 2000);
+    };
+    check();
+  })();
+</script>{% endif %}{% endblock %}
 {% block content %}
 {% macro task_box(step, show_log=true) %}
   {% set t = step.task %}
@@ -17,6 +34,7 @@
 </div>
 
 {% if flow.demo %}<p class="flash warn">This is the demo. You can look around, but buttons that start programs are turned off.</p>{% endif %}
+{% if first_page %}<noscript><p class="flash warn">Set up comes first: {{ first_page }} fills up with your jobs once these steps are done.</p></noscript>{% endif %}
 {% if setup_flash %}<p class="flash {{ setup_flash_kind }}" role="status">{{ setup_flash }}</p>{% endif %}
 {% if flow.complete %}
 <section class="panel donebox" data-tour="setup-complete">

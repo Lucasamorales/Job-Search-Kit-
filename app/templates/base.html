@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }} · Job Search Kit</title>
+  <link rel="icon" href="{{ url_for('static', path='icon.ico') }}" sizes="any">
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
   {% block head %}{% endblock %}
 </head>
@@ -20,7 +21,10 @@
     {% if flash %}<p class="flash {{ flash_kind or 'ok' }}" role="status">{{ flash }}</p>{% endif %}
     {% block content %}{% endblock %}
   </main>
-  <footer>Everything here stays on this computer. Nothing is ever sent for you.</footer>
+  <footer>
+    Everything here stays on this computer. Nothing is ever sent for you.
+    {% if active != '' %}<form method="post" action="/quit" class="quit"><button data-tour="close-app">Close the app</button></form>{% endif %}
+  </footer>
   {# Guided tour: mount point and state URL. See docs/TUTORIAL-HOOKS.md. #}
   <div id="tour-root" data-state-url="/api/state" data-page="{{ active }}"></div>
   {% if tour_script %}<script src="{{ url_for('static', path='tour.js') }}" defer></script>{% endif %}

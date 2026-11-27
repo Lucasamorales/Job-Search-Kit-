@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "_listing.html" import filter_bar, no_matches, pager %}
 {% block content %}
 <div class="pagehead">
   <h1>Applications</h1>
@@ -9,12 +10,14 @@
 <section class="panel warnbox"><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></section>
 {% endif %}
 
-{% if not jobs %}
+{% if not result.unfiltered %}
 <section class="panel empty">
   <p><strong>No applications yet.</strong></p>
   <p>Prepared jobs appear here after the first daily run.</p>
 </section>
 {% else %}
+{{ filter_bar(result, "/applications", "applications", sorts, sort_labels, score_choices, statuses, labels) }}
+{% if not jobs %}{{ no_matches("/applications") }}{% else %}
 <table data-tour="applications-list">
   <thead><tr><th>Job</th><th>Score</th><th>Status</th><th>Applied on</th><th>Apply via</th><th>Change status</th></tr></thead>
   <tbody>
@@ -34,6 +37,7 @@
               <option value="{{ choice }}"{% if choice == job.status %} selected{% endif %}>{{ labels[choice] }}</option>
             {% endfor %}
           </select>
+          <input type="hidden" name="list" value="{{ list_state }}">
           <button data-tour="application-status-save">Save</button>
         </form>
       </td>
@@ -41,5 +45,7 @@
   {% endfor %}
   </tbody>
 </table>
+{{ pager(result, "/applications", "applications", "status") }}
+{% endif %}
 {% endif %}
 {% endblock %}

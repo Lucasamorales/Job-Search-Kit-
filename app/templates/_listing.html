@@ -1,0 +1,66 @@
+{# Search, filters, order and page links for a job list (To Apply, Applications). See app/listing.py. #}
+
+{% macro filter_bar(result, base, kind, sorts, sort_labels, score_choices, statuses=(), labels={}) %}
+{% set q = result.query %}
+<form method="get" action="{{ base }}" class="filterbar" role="search" data-tour="{{ kind }}-filters">
+  <div class="field grow">
+    <label for="f-q">Search</label>
+    <input id="f-q" name="q" value="{{ q.q }}" placeholder="Company or job title" maxlength="80">
+  </div>
+  {% if kind == 'to-apply' and result.via_options %}
+  <div class="field">
+    <label for="f-via">Apply on</label>
+    <select id="f-via" name="via" onchange="this.form.requestSubmit()">
+      <option value="">Any site</option>
+      {% for v in result.via_options %}<option value="{{ v }}" {% if q.via == v %}selected{% endif %}>{{ v }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  {% if statuses %}
+  <div class="field">
+    <label for="f-status">Status</label>
+    <select id="f-status" name="status" onchange="this.form.requestSubmit()">
+      <option value="">Any status</option>
+      {% for s in statuses %}<option value="{{ s }}" {% if q.status == s %}selected{% endif %}>{{ labels.get(s, s) }}</option>{% endfor %}
+    </select>
+  </div>
+  {% endif %}
+  <div class="field">
+    <label for="f-score">Score</label>
+    <select id="f-score" name="min_score" onchange="this.form.requestSubmit()">
+      {% for s in score_choices %}<option value="{{ s }}" {% if q.min_score == s %}selected{% endif %}>{{ 'Any' if s == 0 else s ~ ' or more' }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="field">
+    <label for="f-sort">Order</label>
+    <select id="f-sort" name="sort" onchange="this.form.requestSubmit()">
+      {% for s in sorts %}<option value="{{ s }}" {% if q.sort == s %}selected{% endif %}>{{ sort_labels[s] }}</option>{% endfor %}
+    </select>
+  </div>
+  <div class="filteractions">
+    <button class="primary">Search</button>
+    {% if q.filtered %}<a class="button" href="{{ base }}">Clear</a>{% endif %}
+  </div>
+</form>
+{% if result.total %}
+<p class="listcount">Showing {{ result.first }}–{{ result.last }} of {{ result.total }}{% if q.filtered %} matching ({{ result.unfiltered }} in all){% endif %}</p>
+{% endif %}
+{% endmacro %}
+
+{% macro no_matches(base) %}
+<section class="panel empty">
+  <p><strong>No jobs match these filters.</strong></p>
+  <p><a href="{{ base }}">Clear the filters</a> to see them all.</p>
+</section>
+{% endmacro %}
+
+{% macro pager(result, base, kind, default_sort) %}
+{% if result.pages > 1 %}
+{% set q = result.query %}
+<nav class="pager" aria-label="Pages" data-tour="{{ kind }}-pages">
+  {% if q.page > 1 %}<a class="button" rel="prev" href="{{ base }}?{{ q.params(default_sort, q.page - 1) }}">← Previous</a>{% endif %}
+  <span>Page {{ q.page }} of {{ result.pages }}</span>
+  {% if q.page < result.pages %}<a class="button" rel="next" href="{{ base }}?{{ q.params(default_sort, q.page + 1) }}">Next →</a>{% endif %}
+</nav>
+{% endif %}
+{% endmacro %}

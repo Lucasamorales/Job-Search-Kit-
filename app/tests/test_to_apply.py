@@ -59,7 +59,7 @@ def test_overview_sends_a_new_user_to_setup(client: TestClient, demo_root: Path)
     (demo_root / "CLAUDE.md").write_text("# Job Application Assistant for [YOUR_NAME]\n", encoding="utf-8")
     response = client.get("/", follow_redirects=False)
     assert response.status_code == 303
-    assert response.headers["location"] == "/setup"
+    assert response.headers["location"] == "/setup?first=overview"
 
 
 def test_overview_lists_setup_problems(client: TestClient, demo_root: Path) -> None:

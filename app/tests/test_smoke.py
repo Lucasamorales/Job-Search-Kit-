@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import re
+from pathlib import Path
+
 import pytest
 from playwright.sync_api import ConsoleMessage, FilePayload, Page, expect
 
@@ -101,3 +104,28 @@ def test_pages_load_nothing_from_the_internet(first_visit_page: Page, live_url: 
     assert page.evaluate("document.fonts.check('600 17px \"Pixelify Sans\"')")
     loaded = page.evaluate("[...document.fonts].filter(f => f.status === 'loaded').map(f => f.family)")
     assert {"Jersey 10", "Pixelify Sans"} <= {name.strip('"') for name in loaded}
+
+
+@pytest.mark.smoke
+def test_the_wizard_says_to_set_up_first(page: Page, live_url: str, demo_root: Path) -> None:
+    (demo_root / "CLAUDE.md").write_text("# Job Application Assistant for [YOUR_NAME]\n", encoding="utf-8")
+    page.goto(f"{live_url}/setup")
+    page.get_by_role("link", name="Overview", exact=True).click()
+    dialog = page.get_by_role("dialog", name="Tutorial")
+    expect(dialog.locator(".tour-title")).to_have_text("Set up comes first")
+    expect(dialog.locator(".tour-body")).to_contain_text("The Overview fills up with your jobs")
+    current = page.locator(".step.current")
+    expect(current).to_have_class(re.compile(r"\btour-lit\b"))
+
+
+@pytest.mark.smoke
+def test_filters_pick_a_job_and_page_through(page: Page, live_url: str) -> None:
+    page.goto(f"{live_url}/to-apply")
+    page.get_by_label("Order").select_option("company")  # changing a menu applies it right away
+    expect(page).to_have_url(re.compile(r"sort=company"))
+    page.get_by_label("Search").fill("hooli")
+    page.get_by_role("button", name="Search").click()
+    expect(page.locator(".jobcard")).to_have_count(1)
+    page.locator('[data-job="hooli_analytics_engineer"]').get_by_role("button", name="Skip").click()
+    expect(page).to_have_url(re.compile(r"q=hooli"))  # back on the same filtered list
+    expect(page.get_by_text("No jobs match these filters.")).to_be_visible()

@@ -18,6 +18,12 @@ from app.settings import AppSettings
 ORIGIN = "http://127.0.0.1"
 
 
+@pytest.fixture(autouse=True)
+def no_real_app_window(monkeypatch: pytest.MonkeyPatch) -> None:
+    """No test opens a real Edge window on the computer running the tests."""
+    monkeypatch.setattr("app.window.find_app_browser", lambda: None)
+
+
 @pytest.fixture
 def demo_root(tmp_path: Path) -> Path:
     return build_demo_workspace(tmp_path / "kit")

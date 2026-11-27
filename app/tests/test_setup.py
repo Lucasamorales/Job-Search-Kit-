@@ -192,7 +192,11 @@ def test_a_running_task_blocks_another(client: TestClient, system: FakeSystem, d
     )
     system.alive = True
     assert "notice=busy" in post(client, "/setup/test-search").headers["location"]
-    assert '<meta http-equiv="refresh"' in client.get("/setup").text
+    busy_page = client.get("/setup").text
+    # Progress is checked quietly; a full-page refresh is only the fallback without JavaScript.
+    assert 'fetch("/api/state"' in busy_page
+    assert '<noscript><meta http-equiv="refresh" content="5"></noscript>' in busy_page
+    assert busy_page.count('http-equiv="refresh"') == 1
     system.alive = False  # the process is gone: the dashboard says so instead of waiting forever
     assert "closed while this was running" in client.get("/setup").text
 

@@ -129,6 +129,11 @@ def create_app(settings: AppSettings, system: System | None = None) -> FastAPI:
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
+    @app.get("/api/instance")
+    async def instance() -> dict[str, str]:
+        """Lets a second start of the kit find this one, and only for the same folder."""
+        return {"app": "job-search-kit", "root": str(settings.root)}
+
     from app import routes, routes_setup
 
     app.include_router(routes.router)

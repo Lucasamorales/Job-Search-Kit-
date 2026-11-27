@@ -16,6 +16,9 @@ from typing import IO, Protocol
 from jobkit import envpaths
 
 TASK_NAME = "Job Search Kit - daily run"
+# Started from its icon the dashboard has no console, so Windows gives every console program it runs a
+# window of its own that flashes open and shut. This keeps them hidden (it means nothing off Windows).
+NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
 
 
 class Process(Protocol):
@@ -79,6 +82,7 @@ class RealSystem:
                 capture_output=True,
                 timeout=20,
                 check=False,
+                creationflags=NO_WINDOW,
             )
         except (OSError, subprocess.TimeoutExpired):
             return False
@@ -107,14 +111,13 @@ class RealSystem:
             kernel32.CloseHandle(handle)
 
     def start(self, argv: list[str], cwd: Path, output: IO[bytes]) -> Process:
-        flags = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
         return subprocess.Popen(  # noqa: S603 - argv is built by app.actions from fixed parts
             argv,
             cwd=cwd,
             stdin=subprocess.DEVNULL,
             stdout=output,
             stderr=subprocess.STDOUT,
-            creationflags=flags,
+            creationflags=NO_WINDOW,
         )
 
     def open_window(self, argv: list[str], cwd: Path) -> None:

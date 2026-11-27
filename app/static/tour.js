@@ -22,12 +22,14 @@
     ],
     "to-apply": [
       { a: "to-apply-list", t: "Prepared applications", b: "Every draft waiting for you, best match first. Apply on the company's site, then mark it here." },
+      { a: "to-apply-filters", t: "Find a job", b: "Search by company or job title, keep only one site or the best scores, or change the order. Long lists come in pages of ten." },
       { a: "job-what-to-do", t: "What to do", b: "The next step for this job, including anything that needs you, like creating an account or recording a video." },
       { a: "job-cv", t: "Your files", b: "The posting, the CV and cover letter written for this job, and ready answers for the application form." },
       { a: "job-mark-applied", t: "Applied or Skip", b: "After applying, press Applied. Not interested? Press Skip. Either way the job leaves this list and the tracker is updated." },
     ],
     applications: [
       { a: "applications-list", t: "Every application", b: "Everything prepared or sent, with its status and the date you applied." },
+      { a: "applications-filters", t: "Find an application", b: "Search by company or job title, or show only one status, like your interviews." },
       { a: "application-status", t: "Change the status", b: "When you hear back, pick the new status and press Save. Interviews and offers are counted on the Overview." },
     ],
     runs: [
@@ -40,6 +42,14 @@
       { a: "settings-save", t: "Save", b: "Nothing changes until you press Save. If an answer cannot be used, it is marked in red." },
       { a: "settings-spreadsheet-sync", t: "Spreadsheet", b: "Copies everything into your tracker right now, without waiting for the next run." },
     ],
+  };
+
+  // Pages that send a new user to Set up add ?first=<page>; the wizard says why.
+  const FIRST = {
+    overview: "The Overview",
+    "to-apply": "To Apply",
+    applications: "Applications",
+    runs: "Runs",
   };
 
   let steps = [];
@@ -118,8 +128,15 @@
       try { state = await (await fetch(root.dataset.stateUrl, { headers: { Accept: "application/json" } })).json(); } catch (e) { state = null; }
     }
     steps = resolve(TOURS[page] || [], state);
+    const first = page === "setup" && FIRST[new URLSearchParams(location.search).get("first")];
+    if (first) {
+      const why = resolve([{ a: "@current", t: "Set up comes first",
+        b: `${first} fills up with your jobs once the kit knows who you are and what you're looking for. Finish the steps on this page first, starting with the one I'm pointing at.` }], state);
+      steps = [...why, ...steps.filter((s) => !why.some((w) => w.node === s.node))];
+    }
     if (!steps.length) return;
     root.append(help);
+    if (first) { open(); return; }
     let seen = {};
     try { seen = JSON.parse(localStorage.getItem(SEEN_KEY) || "{}"); } catch (e) { seen = {}; }
     if (!seen[page]) {

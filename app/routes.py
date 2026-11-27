@@ -11,7 +11,7 @@ from jobkit import config as cfgmod
 from jobkit import store, tracker
 from jobkit.io_util import LockedError, run_lock
 
-from app import data
+from app import data, listing
 from app.server import render
 
 log = logging.getLogger("app.routes")
@@ -44,6 +44,29 @@ def notice(request: Request) -> tuple[str | None, str]:
     return None, "ok"
 
 
+# Pages that only show the user's jobs and runs: before setup they are empty, so they send the user to
+# Set up, where the wizard explains why (?first=<page>).
+SETUP_FIRST = ("overview", "to-apply", "applications", "runs")
+
+
+def setup_first(request: Request, page_key: str) -> RedirectResponse | None:
+    if data.profile_ready() or request.app.state.settings.demo:
+        return None
+    return RedirectResponse(f"/setup?first={page_key}", status_code=303)
+
+
+TO_APPLY_SORTS = ("score", "newest", "company")
+APPLICATION_SORTS = ("status", "score", "newest", "company")
+LIST_STATUSES = ("drafted", "applied", "interview", "offer", "rejected", "withdrawn", "skipped", "duplicate")
+
+
+def _back_to(base: str, list_state: str, sorts: tuple[str, ...], extra: str) -> str:
+    """Where an action returns to: the same list, filters and page (rebuilt, never echoed as sent)."""
+    query = listing.parse_string(list_state, sorts, LIST_STATUSES)
+    params = "&".join(p for p in (query.params(default_sort=sorts[0]), extra) if p)
+    return f"{base}?{params}" if params else base
+
+
 def page(request: Request, name: str, title: str, active: str, **context: object) -> HTMLResponse:
     flash, flash_kind = notice(request)
     return render(
@@ -62,9 +85,9 @@ def page(request: Request, name: str, title: str, active: str, **context: object
 
 @router.get("/", response_class=HTMLResponse, response_model=None)
 async def overview(request: Request) -> HTMLResponse | RedirectResponse:
-    # A first-time user lands on setup; the overview would only list what is missing.
-    if not data.profile_ready() and not request.app.state.settings.demo:
-        return RedirectResponse("/setup", status_code=303)
+    redirect = setup_first(request, "overview")
+    if redirect:
+        return redirect
     jobs = data.load_jobs()
     counts = data.status_counts(jobs.jobs)
     return page(
@@ -80,15 +103,25 @@ async def overview(request: Request) -> HTMLResponse | RedirectResponse:
     )
 
 
-@router.get("/to-apply", response_class=HTMLResponse)
-async def to_apply(request: Request) -> HTMLResponse:
+@router.get("/to-apply", response_class=HTMLResponse, response_model=None)
+async def to_apply(request: Request) -> HTMLResponse | RedirectResponse:
+    redirect = setup_first(request, "to-apply")
+    if redirect:
+        return redirect
     jobs = data.load_jobs()
+    query = listing.parse(request.query_params, TO_APPLY_SORTS)
+    result = listing.select(jobs.by_status("drafted"), query)
     return page(
         request,
         "to_apply.html",
         "To Apply",
         "to-apply",
-        jobs=jobs.by_status("drafted"),
+        jobs=result.items,
+        result=result,
+        sorts=TO_APPLY_SORTS,
+        sort_labels=listing.SORT_LABELS,
+        score_choices=listing.SCORE_CHOICES,
+        list_state=result.query.params(),
         problems=jobs.problems,
     )
 
@@ -98,6 +131,7 @@ async def mark(
     job_id: str,
     status: Annotated[Literal["applied", "skipped"], Form()],
     back: Annotated[Literal["to-apply", "job"], Form()] = "to-apply",
+    list_state: Annotated[str, Form(alias="list")] = "",
 ) -> RedirectResponse:
     try:
         result = store.mark_job(job_id, status)
@@ -105,26 +139,39 @@ async def mark(
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except LockedError:
         log.warning("mark refused: records locked", extra={"job": job_id})
-        return RedirectResponse("/to-apply?notice=busy", status_code=303)
+        return RedirectResponse(
+            _back_to("/to-apply", list_state, TO_APPLY_SORTS, "notice=busy"), status_code=303
+        )
     log.info("job marked", extra=result)
-    target = f"/jobs/{job_id}" if back == "job" else "/to-apply"
-    return RedirectResponse(f"{target}?notice=marked&job={job_id}&to={result['to']}", status_code=303)
+    done = f"notice=marked&job={job_id}&to={result['to']}"
+    if back == "job":
+        return RedirectResponse(f"/jobs/{job_id}?{done}", status_code=303)
+    return RedirectResponse(_back_to("/to-apply", list_state, TO_APPLY_SORTS, done), status_code=303)
 
 
 StatusChoice = Literal["applied", "interview", "offer", "rejected", "withdrawn", "skipped"]
 
 
-@router.get("/applications", response_class=HTMLResponse)
-async def applications(request: Request) -> HTMLResponse:
+@router.get("/applications", response_class=HTMLResponse, response_model=None)
+async def applications(request: Request) -> HTMLResponse | RedirectResponse:
+    redirect = setup_first(request, "applications")
+    if redirect:
+        return redirect
     jobs = data.load_jobs()
-    order = {"interview": 0, "offer": 0, "applied": 1, "drafted": 2}
-    listed = sorted(jobs.jobs, key=lambda j: (order.get(j.status, 3), -(j.score or 0)))
+    query = listing.parse(request.query_params, APPLICATION_SORTS, LIST_STATUSES)
+    result = listing.select(jobs.jobs, query)
     return page(
         request,
         "applications.html",
         "Applications",
         "applications",
-        jobs=listed,
+        jobs=result.items,
+        result=result,
+        sorts=APPLICATION_SORTS,
+        sort_labels=listing.SORT_LABELS,
+        score_choices=listing.SCORE_CHOICES,
+        statuses=LIST_STATUSES,
+        list_state=result.query.params(default_sort="status"),
         problems=jobs.problems,
         choices=data.EDITABLE_STATUSES,
         labels=data.STATUS_LABELS,
@@ -132,16 +179,23 @@ async def applications(request: Request) -> HTMLResponse:
 
 
 @router.post("/jobs/{job_id}/status")
-async def change_status(job_id: str, status: Annotated[StatusChoice, Form()]) -> RedirectResponse:
+async def change_status(
+    job_id: str,
+    status: Annotated[StatusChoice, Form()],
+    list_state: Annotated[str, Form(alias="list")] = "",
+) -> RedirectResponse:
     try:
         result = store.mark_job(job_id, status)
     except store.MarkError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
     except LockedError:
         log.warning("status change refused: records locked", extra={"job": job_id})
-        return RedirectResponse("/applications?notice=busy", status_code=303)
+        return RedirectResponse(
+            _back_to("/applications", list_state, APPLICATION_SORTS, "notice=busy"), status_code=303
+        )
     log.info("job status changed", extra=result)
-    return RedirectResponse(f"/applications?notice=marked&job={job_id}&to={result['to']}", status_code=303)
+    done = f"notice=marked&job={job_id}&to={result['to']}"
+    return RedirectResponse(_back_to("/applications", list_state, APPLICATION_SORTS, done), status_code=303)
 
 
 @router.get("/jobs/{job_id}", response_class=HTMLResponse)
@@ -202,8 +256,21 @@ async def sync_tracker() -> RedirectResponse:
     return RedirectResponse(f"/?notice=synced&changes={changes}", status_code=303)
 
 
-@router.get("/runs", response_class=HTMLResponse)
-async def runs(request: Request) -> HTMLResponse:
+@router.post("/quit", response_class=HTMLResponse)
+async def quit_app(request: Request) -> HTMLResponse:
+    """Stop the dashboard: started from its icon it has no window to close."""
+    server = getattr(request.app.state, "server", None)
+    if server is not None:
+        server.should_exit = True
+    log.info("dashboard closing", extra={"stopping": server is not None})
+    return page(request, "closed.html", "Closed", "")
+
+
+@router.get("/runs", response_class=HTMLResponse, response_model=None)
+async def runs(request: Request) -> HTMLResponse | RedirectResponse:
+    redirect = setup_first(request, "runs")
+    if redirect:
+        return redirect
     return page(request, "runs.html", "Runs", "runs", runs=data.recent_runs(30), has_log=data.run_log)
 
 

@@ -193,7 +193,7 @@ class TaskManager:
             thread.start()
             return record
 
-    def wait_all(self, timeout: float = 10) -> None:
-        """Tests: let background watchers finish."""
+    def wait_all(self, timeout: float | None = 10) -> None:
+        """Wait for running steps to finish (None: however long they take)."""
         for thread in list(self._threads.values()):
             thread.join(timeout)

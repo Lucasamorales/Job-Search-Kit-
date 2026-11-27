@@ -224,8 +224,17 @@ class CheckItem:
     fix: str
 
 
+def console_python(executable: str = sys.executable) -> str:
+    """The console Python next to pythonw. Started hidden, it passes its hidden console on to the programs
+    the check runs; pythonw has none to pass on, so each of them would flash a window of its own."""
+    path = Path(executable)
+    if path.name.lower() == "pythonw.exe" and path.with_name("python.exe").is_file():
+        return str(path.with_name("python.exe"))
+    return executable
+
+
 def check_argv() -> list[str]:
-    return [sys.executable, str(root() / "tools" / "doctor.py"), "--json"]
+    return [console_python(), str(root() / "tools" / "doctor.py"), "--json"]
 
 
 def finish_check(record: TaskRecord, log_text: str) -> TaskRecord:

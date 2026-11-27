@@ -334,3 +334,20 @@ form.settings > .panel { margin: 0; }
   .tour-portrait { width: 110px; height: 120px; }
   .tour-portrait img { width: 94px; height: 104px; }
 }
+
+/* footer: Close the app (the dashboard has no window of its own when started from its icon) */
+footer .quit { margin-top: 12px; }
+footer .quit button { font-size: 20px; padding: 0 14px 3px; }
+
+
+/* job lists: search, filters, order, pages */
+.filterbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 18px; margin: 30px 0 0; padding: 14px 18px 16px; background: var(--dither-dark), var(--band); box-shadow: 0 -4px 0 #050302, 0 4px 0 #050302, -4px 0 0 #050302, 4px 0 0 #050302; }
+.filterbar .field { flex: 0 1 auto; }
+.filterbar .field.grow { flex: 1 1 220px; }
+.filterbar label { color: var(--on-dark-muted); font-weight: 600; }
+.filterbar input, .filterbar select { font: 17px/1.4 var(--body); color: var(--ink); background: var(--parch-field); border: 0; padding: 5px 10px; box-shadow: var(--px3), inset 0 3px 0 #c9b383; }
+.filterbar .filteractions { display: flex; gap: 12px; padding-bottom: 2px; }
+.listcount { margin: 18px 0 0; color: var(--on-dark-muted); text-shadow: 2px 2px 0 #000; }
+.listcount + .joblist { margin-top: 14px; }
+.listcount + table, .filterbar + .panel { margin-top: 18px; }
+.pager { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 28px; color: var(--on-dark); font: 400 26px/1 var(--display); text-shadow: 2px 2px 0 #000; }

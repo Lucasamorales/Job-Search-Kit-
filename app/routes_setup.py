@@ -39,6 +39,15 @@ NOTICES: dict[str, tuple[str, str]] = {
 }
 
 
+# Shown when another page sent a new user here (?first=...); the wizard says it too.
+FIRST_LABELS = {
+    "overview": "The Overview",
+    "to-apply": "To Apply",
+    "applications": "Applications",
+    "runs": "Runs",
+}
+
+
 def _settings(request: Request) -> AppSettings:
     settings: AppSettings = request.app.state.settings
     return settings
@@ -81,6 +90,7 @@ async def setup_page(request: Request) -> HTMLResponse:
         setup_flash=flash,
         setup_flash_kind=kind,
         logs={k: log_tail(k) for k in LABELS},
+        first_page=FIRST_LABELS.get(request.query_params.get("first", "")),
     )
 
 

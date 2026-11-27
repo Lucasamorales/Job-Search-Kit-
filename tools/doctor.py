@@ -192,7 +192,7 @@ def check_schedule() -> None:
             "WARN",
             "Daily schedule",
             "not scheduled yet",
-            "When the practice runs look right, double-click 'Schedule daily run.bat'",
+            "When the test searches look right, press 'Start every day' on the app's Set up page",
         )
     logs = sorted((root() / "runs" / "logs").glob("*.log"))
     if logs:

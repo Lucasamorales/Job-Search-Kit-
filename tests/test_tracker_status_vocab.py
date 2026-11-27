@@ -38,8 +38,6 @@ COMMANDS = REPO / ".claude" / "commands"
 
 OUTCOME = COMMANDS / "outcome.md"
 GMAIL_SYNC = COMMANDS / "gmail-sync.md"
-HTML_REPORT = COMMANDS / "html-report.md"
-NOTION_SYNC = COMMANDS / "notion-sync.md"
 APPLY = COMMANDS / "apply.md"
 INTERVIEW = COMMANDS / "interview.md"
 
@@ -162,65 +160,6 @@ class ReadersBucketMap(unittest.TestCase):
     """Each reader that classifies tracker values must handle both spellings
     and must not include archive-only values in tracker buckets."""
 
-    def test_html_report_bucket_includes_space_and_underscore_forms(self):
-        """Read-tolerance: both spellings must reach the Rejected/Closed bucket."""
-        # Scope to the bucket-map section, not the whole file, so the assertion
-        # proves the mapping exists where stats are computed - a stray mention
-        # anywhere else in the file would otherwise satisfy it.
-        step1 = section(HTML_REPORT, "## Step 1: Collect Data")
-        self.assertIn(
-            "no response",
-            step1,
-            "/html-report must accept the legacy 'no response' (space) form so that "
-            "existing trackers are not silently excluded from stats",
-        )
-        self.assertIn(
-            "no_response",
-            step1,
-            "/html-report must accept the canonical 'no_response' (underscore) form",
-        )
-        self.assertIn(
-            "offer declined",
-            step1,
-            "/html-report must accept the legacy 'offer declined' (space) form",
-        )
-        self.assertIn(
-            "offer_declined",
-            step1,
-            "/html-report must accept the canonical 'offer_declined' (underscore) form",
-        )
-
-    def test_html_report_bucket_map_has_catch_all(self):
-        """No tracker value may drop out of the stats silently: unrecognised values
-        fall to Rejected/Closed and are named once in the status breakdown."""
-        step1 = section(HTML_REPORT, "## Step 1: Collect Data")
-        self.assertIn(
-            "anything else",
-            step1,
-            "The bucket map must have a catch-all line for unrecognised tracker values",
-        )
-        self.assertIn(
-            "unrecognised",
-            step1,
-            "The catch-all must name the unrecognised value once so the drop is "
-            "visible instead of silent",
-        )
-
-    def test_html_report_bucket_does_not_contain_interview_only(self):
-        """`interview_only` is the archive outcome.md Status: enum value,
-        never a tracker CSV status. Listing it in the tracker bucket map
-        confuses the two enums and would classify archive-only values
-        that should not appear in the CSV."""
-        # We only care about the bucket map section, not the whole file,
-        # to avoid false positives from comments or this test file itself.
-        step1 = section(HTML_REPORT, "## Step 1: Collect Data")
-        self.assertNotIn(
-            "interview_only",
-            step1,
-            "`interview_only` must not appear in /html-report's tracker bucket map — "
-            "it is part of the archive `outcome.md` Status: enum, not a tracker CSV value",
-        )
-
     def test_gmail_sync_references_vocabulary_block(self):
         """gmail-sync must defer to /outcome's vocabulary block for the
         open-application set, not hardcode the final-status set with
@@ -240,46 +179,6 @@ class ReadersBucketMap(unittest.TestCase):
             "and a second local list is what drifted in #298",
         )
 
-    def test_notion_sync_normalises_status_before_write(self):
-        """Step 4 must map legacy space spellings to canonical before setting
-        Status. Notion auto-creates a select option per unique string, so pushing
-        a space form would give an existing database two options for one status
-        and split closed applications across two filter buckets."""
-        step4_text = section(NOTION_SYNC, "## Step 4: Upsert Database Rows")
-        self.assertIn(
-            "never push a space form",
-            step4_text,
-            "/notion-sync Step 4 must never write a space-form status to Notion",
-        )
-        self.assertIn(
-            "Tracker status vocabulary",
-            step4_text,
-            "/notion-sync Step 4 must map space forms per the /outcome vocabulary block",
-        )
-
-    def test_notion_sync_uses_underscore_status_spellings(self):
-        """Notion Status select options must match canonical tracker spellings
-        so that upserted values are consistent with what /outcome writes."""
-        step3_text = section(NOTION_SYNC, "## Step 3: Load Sync State and Locate the Database")
-        self.assertIn(
-            "no_response",
-            step3_text,
-            "/notion-sync Step 3 must list `no_response` (underscore) as a Status "
-            "option so it matches what /outcome writes to the tracker",
-        )
-        self.assertIn(
-            "offer_declined",
-            step3_text,
-            "/notion-sync Step 3 must list `offer_declined` (underscore) as a Status "
-            "option so it matches what /outcome writes to the tracker",
-        )
-        self.assertNotIn(
-            "no response",
-            step3_text,
-            "/notion-sync Step 3 must not list 'no response' (space) as the primary "
-            "option — Notion creates a distinct select value for each unique string, "
-            "so mixing spellings creates duplicate options in the database",
-        )
 
 
 class ReaderCases(unittest.TestCase):
@@ -303,13 +202,6 @@ class ReaderCases(unittest.TestCase):
             VOCAB_ANCHOR,
             "Final",
             "The vocabulary block must define the final-status set explicitly",
-        ),
-        # /html-report Step 2 excludes drafted from stats
-        (
-            HTML_REPORT,
-            "## Step 2: Compute Summary Stats",
-            "excluded from every statistic below",
-            "drafted rows must be excluded from every statistic, not counted as sent",
         ),
         # /gmail-sync staleness check skips drafted
         (

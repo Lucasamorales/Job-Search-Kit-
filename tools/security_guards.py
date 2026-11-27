@@ -97,10 +97,6 @@ ALLOWED_PERMISSIONS = {
     # Reads a file or stdin, writes only to an explicit --out, never fetches.
     "Bash(python tools/posting_guard.py:*)",
     "Bash(python3 tools/posting_guard.py:*)",
-    # /html-report. Reads the tracker and archives, writes one .html file;
-    # the script refuses any --out that does not end in .html.
-    "Bash(python tools/html_report.py:*)",
-    "Bash(python3 tools/html_report.py:*)",
     # Job Search Kit: the bundled portal CLIs (see .agents/skills/), the pipeline helper and
     # doctor (fixed scripts, write only inside the repo and the tracker file), and the three
     # read-only Gmail tools the daily run uses. Every Gmail write tool is in deny.

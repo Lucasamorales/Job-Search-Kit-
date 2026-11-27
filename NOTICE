@@ -12,6 +12,9 @@ the profile template (CLAUDE.md), documents/README.md, templates/README.md, tool
 their tests (tests/) and the security guards. The framework's own project documents (its README,
 SETUP.md, CHANGELOG.md, CONTRIBUTING.md, SECURITY.md, AGENTS.md) and its README images are not part of
 the kit; they live in the framework's repository.
+Also left out, because the app covers them or doesn't use them: the /html-report, /notion-sync and
+/reset commands (with tools/html_report.py, tools/report_data.py and their tests), the weekly
+upstream-watch workflow, and the framework's release tooling (.cz.toml, tools/check_framework_version.py).
 
 Added by Job Search Kit: the app (app/), the daily automation (.claude/commands/daily-run.md,
 preferences.md, app-profile.md, tools/pipeline.py, tools/doctor.py, tools/jobkit/), the Windows

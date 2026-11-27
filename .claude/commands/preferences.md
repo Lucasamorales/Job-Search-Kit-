@@ -82,4 +82,4 @@ If they turn it on: Gmail must be connected to their Claude account (claude.ai >
 2. Run `python tools/pipeline.py config check`. If it reports problems, fix them together and save again.
 3. Run `python tools/pipeline.py init-tracker` (Excel only) and say where the spreadsheet is.
 4. Summarise the settings in 6-8 short lines and finish with the next steps:
-   > Next: run `/doctor` to check everything is ready. Then try a practice run with `/daily-run --dry-run`. When you like what it finds, double-click **Schedule daily run** in the project folder to run it every day.
+   > Next: run `/doctor` to check everything is ready. Then try a practice run with `/daily-run --dry-run`. When you like what it finds, press **Start every day** on the app's Set up page to run it every day.

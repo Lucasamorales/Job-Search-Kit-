@@ -12,6 +12,17 @@ Job Search Kit is an app built on [AI Job Search](https://github.com/ai-job-sear
 
 ---
 
+## Install (Windows, about 15 minutes)
+
+1. **[Download the installer](https://github.com/Lucasamorales/Job-Search-Kit-/releases/latest/download/JobSearchKit-Setup.exe)** (`JobSearchKit-Setup.exe`).
+2. Double-click it. If Windows says *"Windows protected your PC"*, click **More info**, then **Run anyway** (the installer isn't code-signed). Press **Install**.
+3. Wait while it installs what the kit needs. It can take 10-15 minutes the first time. If Windows asks *"Allow this app to make changes?"*, click **Yes**.
+4. The Job Search Kit opens on its **Set up** page. Follow the steps there, top to bottom. You won't type any commands.
+
+From then on, open it from the **Job Search Kit** icon on your desktop or in the Start menu.
+
+**You need:** Windows 10 or 11, a paid Claude account (Pro or Max, or Anthropic API credits) and your CV as a PDF.
+
 ## What you get
 
 - **Daily search** on the job sites you pick (LinkedIn, freehire, Himalayas, We Work Remotely, Remote OK, plus Latin American and Danish boards you can turn on), or through web search for any other site.
@@ -20,30 +31,18 @@ Job Search Kit is an app built on [AI Job Search](https://github.com/ai-job-sear
 - **Form answers** for the usual application questions, and **1-2 people to contact** per job (recruiter, hiring manager or founder, from public sources) with a short LinkedIn note and email draft. Nothing is ever sent.
 - **One spreadsheet** (Excel, or Google Sheets through Google Drive) with a *To Apply* list. Pick **Applied** or **Skip** next to a job and it moves to your *Applications* history the next time it updates.
 - **Optional email check**: it can spot "thanks for applying" emails in Gmail and match them to your list. Read-only (see [Safety](#safety-and-privacy)).
-- **Interview prep, follow-ups and outcome tracking** from the framework: `/interview`, `/outcome`, `/html-report`.
+- **Interview prep, follow-ups and outcome tracking** from the framework, by asking Claude: `/interview`, `/outcome`.
 
-## What you need
+## More about installing
 
-- A Windows 10 or 11 computer.
-- A Claude subscription (Pro or Max) or Anthropic API credits. A daily run uses a fair amount of Claude usage; start with a few drafts per day and adjust (see [Costs](#costs)).
-- Your CV as a PDF (a LinkedIn profile export helps too).
-- About 30-45 minutes for the first setup.
-
-## Get started
-
-1. **Download** `JobSearchKit-Setup-<version>.exe` from this repository's **Releases** page (right-hand side on GitHub).
-2. **Install**: double-click it. If Windows says *"Windows protected your PC"*, click **More info**, then **Run anyway** (the installer isn't code-signed). Press **Install**. A window then installs what the kit needs (Python, Claude Code, MiKTeX for the PDFs, Bun and Git), which can take 10-15 minutes the first time. Windows may ask once for permission to install Git (Claude Code needs it): click **Yes**.
-3. **Set up in the app**: when it finishes, the app opens on its **Set up** page. Follow the steps there, top to bottom: connect your Claude account, add your CV, let Claude build your profile, answer a few questions, choose what to look for, check everything, try a test search, and start the daily search. No commands to type.
-
-From then on, open it from the **Job Search Kit** icon on your desktop or in the Start menu. If something couldn't be installed, restart the computer and open **Finish installing Job Search Kit** from the Start menu.
-
-Installing a newer version the same way keeps your profile, settings, applications and job-site choices. Uninstalling (Windows Settings, Apps) leaves them in the kit's folder too.
-
-Using the source instead of the installer: download or clone this repository, double-click **`Install.bat`**, and it does the same installs and opens the app. Prefer a chat with Claude? `Start-Claude.bat`, then `/setup`, `/doctor`, `/daily-run --dry-run` and `Schedule daily run.bat` do the same steps.
+- **Something couldn't be installed?** Restart the computer and open **Finish installing Job Search Kit** from the Start menu.
+- **Updating:** install a newer version the same way. Your profile, settings, applications and job-site choices are kept, and uninstalling (Windows Settings, Apps) leaves them in the kit's folder too.
+- **Usage:** a daily run uses a fair amount of Claude usage; start with a few drafts per day and adjust (see [Costs](#costs)).
+- **From the source instead:** download or clone this repository, double-click **`Install.bat`**, and it does the same installs and opens the app. Prefer a chat with Claude? `Start-Claude.bat`, then `/setup`, `/doctor` and `/daily-run --dry-run` do the same steps.
 
 ### Making a release (for whoever maintains the kit)
 
-Push a version tag: `git tag v1.0.0`, then `git push origin v1.0.0`. The **Release** workflow runs the full verify on Windows, builds the installer (`scripts/build_installer.py`) and publishes it as a GitHub Release. To build it on your own computer you need Inno Setup 6; the installer lands in `build/`.
+Push a version tag: `git tag v1.0.0`, then `git push origin v1.0.0`. The **Release** workflow runs the full verify on Windows, builds the installer (`scripts/build_installer.py`) and publishes it as a GitHub Release, which the download link above always points to. To build it on your own computer you need Inno Setup 6; the installer lands in `build/`.
 
 ## The dashboard
 
@@ -76,7 +75,6 @@ For more, ask Claude any time (in `Start-Claude.bat`, or the Claude desktop app 
 | `/preferences` | Change any setting (or `/preferences sites`, `filters`, `tracker`, `email`, `schedule`, `mode`) |
 | `/doctor` | Check that everything is installed, set up and safe |
 | `/daily-run` | Run the daily search now |
-| `/html-report` | A visual dashboard of your search |
 
 ## Safety and privacy
 

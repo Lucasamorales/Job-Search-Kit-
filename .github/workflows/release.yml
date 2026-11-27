@@ -47,4 +47,6 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           $setup = Get-ChildItem build\JobSearchKit-Setup-*.exe | Select-Object -First 1
-          gh release create $env:TAG $setup.FullName --title "Job Search Kit $env:TAG" --generate-notes --repo $env:GITHUB_REPOSITORY
+          # Also under a fixed name: the README links to releases/latest/download/JobSearchKit-Setup.exe.
+          Copy-Item $setup.FullName build\JobSearchKit-Setup.exe
+          gh release create $env:TAG $setup.FullName build\JobSearchKit-Setup.exe --title "Job Search Kit $env:TAG" --generate-notes --repo $env:GITHUB_REPOSITORY

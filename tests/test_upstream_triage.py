@@ -8,7 +8,6 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = REPO_ROOT / "tools" / "upstream_triage.py"
-WORKFLOW = REPO_ROOT / ".github" / "workflows" / "upstream-watch.yml"
 UPSTREAM_SLUG = "ai-job-search-dev/ai-job-search"
 
 
@@ -304,35 +303,6 @@ class MissingUpstreamRefTests(TriageRepoFixture):
         result = self.run_triage()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("was not available", result.stdout)
-
-
-class WorkflowGuardTests(unittest.TestCase):
-    """The workflow must no-op on the upstream template, so a template clone
-    never opens an issue by surprise. GitHub Actions can't run offline, so we
-    pin the guard by asserting the job's `if` condition excludes upstream."""
-
-    def test_workflow_is_guarded_against_upstream(self):
-        text = WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn(f"github.repository != '{UPSTREAM_SLUG}'", text)
-
-    def test_workflow_uses_builtin_token_only(self):
-        text = WORKFLOW.read_text(encoding="utf-8")
-        self.assertIn("GH_TOKEN: ${{ github.token }}", text)
-        # A cross-repo PAT is what let an early run write outside its own repo;
-        # the built-in token can't. Make sure no PAT secret sneaks back in.
-        self.assertNotIn("secrets.", text)
-
-    def test_actions_are_sha_pinned(self):
-        text = WORKFLOW.read_text(encoding="utf-8")
-        for line in text.splitlines():
-            stripped = line.strip()
-            if stripped.startswith("- uses:") or stripped.startswith("uses:"):
-                ref = stripped.split("uses:", 1)[1].strip()
-                self.assertIn("@", ref)
-                sha = ref.split("@", 1)[1].split()[0]
-                self.assertRegex(sha, r"^[0-9a-f]{40}$",
-                                 f"action not SHA-pinned: {ref}")
-
 
 if __name__ == "__main__":
     unittest.main()

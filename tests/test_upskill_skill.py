@@ -135,9 +135,9 @@ class UpskillSkillSpec(unittest.TestCase):
         step3 = sections.get("Step 3: Pass 1 — Hard Skill Diff", "")
         self.assertIn("case-insensitive company + title", step3, "Step 3 must specify the dedupe key")
         self.assertIn(
-            "/notion-sync",
+            "tools/rank_state.py",
             step3,
-            "Step 3 must cite the upstream precedent for the dedupe key, not a fork-only file",
+            "Step 3 must cite where the dedupe key is implemented (/notion-sync is not part of the kit)",
         )
         self.assertIn(
             "Recorded gaps beat inferred skills",

@@ -1,5 +1,5 @@
 # Runs one daily search with Claude Code, unattended, and writes a log to runs\logs\.
-# Used by the Windows scheduled task ("Schedule daily run.bat") and by "Run search now.bat".
+# Used by the Windows scheduled task (the app's "Start every day") and by the app's "Run a test search".
 #   -DryRun   practice run: search and score only
 param([switch]$DryRun)
 

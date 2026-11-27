@@ -20,8 +20,6 @@
       "Bash(python3 tools/fetch_page.py:*)",
       "Bash(python tools/posting_guard.py:*)",
       "Bash(python3 tools/posting_guard.py:*)",
-      "Bash(python tools/html_report.py:*)",
-      "Bash(python3 tools/html_report.py:*)",
       "Bash(bun run .agents/skills/freehire-search/cli/src/cli.ts:*)",
       "Bash(bun run .agents/skills/getonbrd-search/cli/src/cli.ts:*)",
       "Bash(bun run .agents/skills/himalayas-search/cli/src/cli.ts:*)",

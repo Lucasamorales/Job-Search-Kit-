@@ -95,7 +95,7 @@ job_search_tracker.csv
 # Gmail sync state (message IDs, subjects - personal data)
 gmail_sync/
 
-# Generated reports (personal output from /html-report)
+# Generated reports (personal output; the framework's /html-report wrote here)
 reports/
 
 # Upskill reports (personal output). Depth-independent like the job_scraper

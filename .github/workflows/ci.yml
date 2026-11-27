@@ -51,9 +51,6 @@ jobs:
           python-version: "3.12"
       - run: pip install pyyaml
       - run: python tools/lint_skills.py
-      - name: Framework version guard (upstream template only)
-        if: github.repository == 'ai-job-search-dev/ai-job-search'
-        run: python tools/check_framework_version.py
 
   security-guards:
     name: Security guards (permissions, gitignore, manifests)

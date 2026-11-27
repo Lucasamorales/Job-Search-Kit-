@@ -36,4 +36,4 @@ Register-ScheduledTask -TaskName $TaskName -Action $action -Trigger $trigger -Se
 
 Write-Host "Scheduled: every day at $($cfg.run.time) (mode: $($cfg.run.mode))." -ForegroundColor Green
 Write-Host "If the computer is off at that time, it runs as soon as you next sign in."
-Write-Host "Logs: $Root\runs\logs   To stop it: double-click 'Schedule daily run.bat' and choose Remove, or run scripts\schedule.ps1 -Remove"
+Write-Host "Logs: $Root\runs\logs   To stop it: press 'Pause the daily search' on the app's Set up page, or run scripts\schedule.ps1 -Remove"

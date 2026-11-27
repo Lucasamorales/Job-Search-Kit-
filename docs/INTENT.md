@@ -10,7 +10,9 @@ them act on it.
 
 ## Done when
 
-1. `python -m app` (or double-clicking `Open dashboard.bat`) starts a local web app on 127.0.0.1 and opens it.
+1. `python -m app` (or the Job Search Kit launcher, or `Open dashboard.bat`) starts a local web app in its own app window (Edge or Chrome app mode; the default browser if neither is installed) on
+   127.0.0.1 and opens it. Starting it again while it runs just reopens the page. Started without a
+   console, it logs to `runs/dashboard.log` and shows problems in a message box. Closing the window, or **Close the app**, stops it (after any running step finishes).
 2. **Overview** shows how many applications are waiting, sent and in interview, the last runs with their
    status, and any setup problems, with clear empty and error states.
 3. **To Apply** lists every waiting draft, best score first, with links to the posting, CV, cover letter,
@@ -20,16 +22,20 @@ them act on it.
 5. **Applications** lists every job with its status; changing a status there is saved.
 6. **Job detail** shows one job's blockers, gaps, contacts and outreach text, and links its files.
 7. Files are served only from the kit's output folders; any other path is refused.
-8. **Runs** lists run records and shows a run's log; **Settings** shows the current settings or explains
+8. **Runs** lists run records and shows a run's log; **Settings** edits the settings (only the fields it shows) or explains
    what is wrong with them; **Update spreadsheet** runs the tracker sync and reports the result,
    including "the spreadsheet is open".
 9. `/health` answers for monitoring and for the smoke test.
-10. `python scripts/verify.py` passes and `python scripts/drive.py` saves screenshots to `artifacts/`.
+10. **Set up** takes a new user from nothing to a scheduled daily search without typing commands:
+    connect Claude, CV, profile, questions, settings, check, test search, start or pause.
+11. **Install from one download**: `JobSearchKit-Setup-<version>.exe` (built by `scripts/build_installer.py`,
+    published by the Release workflow on a version tag) installs per user with no admin, installs the
+    programs the kit needs, adds a desktop and Start-menu icon, and opens the app. It never ships personal
+    data, and upgrades and uninstalls leave every file her setup edited.
+12. `python scripts/verify.py` passes and `python scripts/drive.py` saves screenshots to `artifacts/`.
 
 ## Out of scope
 
-- Starting or scheduling a daily run from the page (that stays in the scripts and Claude).
-- Editing settings from the page (read-only view; `/preferences` edits them).
 - Sending, submitting or drafting anything to anyone (the kit never does).
 - Accounts, multiple users, remote access, deployment.
 

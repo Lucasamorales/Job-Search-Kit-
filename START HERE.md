@@ -12,21 +12,25 @@ You need:
 
 ## The first time (about 30 minutes, only once)
 
-1. Double-click **Install.bat** and wait.
+1. Download **JobSearchKit-Setup.exe** (from the link you were sent, or the
+   Releases page on GitHub) and double-click it.
+   If Windows says "Windows protected your PC", click **More info**, then **Run anyway**.
+   Press **Install**. A window installs a few programs; it can take 10 to 15 minutes.
    If Windows asks "Allow this app to make changes?", click **Yes**.
-   If it tells you to run it again, just run it again.
 
-2. When it finishes, the app opens in your browser on the **Set up** page.
+2. When it finishes, the Job Search Kit opens in its own window on the **Set up** page.
    Follow the steps there, top to bottom. Each one turns green when it's done.
 
 That's it. You won't need to type any commands.
 
-From then on, open the app with the **Job Search Kit** shortcut on your desktop.
+From then on, open the app with the **Job Search Kit** icon on your desktop or in the Start menu.
+If the setup said something couldn't be installed, restart the computer and open
+**Finish installing Job Search Kit** from the Start menu.
 
 
 ## Every day (about 5 minutes per job)
 
-1. Open the **Job Search Kit** shortcut. Leave the black window open while you use it.
+1. Open the **Job Search Kit** icon. It opens in its own window; close the window when you're done.
 
 2. Click **To Apply**. Your best jobs are at the top.
 
@@ -52,4 +56,4 @@ It says what's wrong and how to fix it.
 
 ## Please don't
 
-- Upload this folder to GitHub or share it. After setup it has your personal details.
+- Upload the kit's folder to GitHub or share it. After setup it has your personal details.

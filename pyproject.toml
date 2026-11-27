@@ -23,7 +23,7 @@ select = [
 python_version = "3.10"
 strict = true
 mypy_path = "tools"
-files = ["app", "tools/jobkit", "tools/pipeline.py", "tools/doctor.py", "scripts/verify.py", "scripts/drive.py"]
+files = ["app", "tools/jobkit", "tools/pipeline.py", "tools/doctor.py", "scripts/verify.py", "scripts/drive.py", "scripts/make_icon.py", "scripts/build_installer.py"]
 explicit_package_bases = true
 
 

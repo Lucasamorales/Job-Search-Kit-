@@ -19,6 +19,8 @@ CODE = [
     "tools/doctor.py",
     "scripts/verify.py",
     "scripts/drive.py",
+    "scripts/make_icon.py",
+    "scripts/build_installer.py",
 ]
 KIT_TESTS = ["tests/test_jobkit_dedup.py", "tests/test_jobkit_pipeline.py", "tests/test_jobkit_safety.py"]
 

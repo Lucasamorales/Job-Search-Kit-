@@ -2,7 +2,8 @@
 # Safe to run again: it skips anything already installed.
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1            install what is missing
 #   powershell -ExecutionPolicy Bypass -File scripts\install.ps1 -CheckOnly report only, change nothing
-param([switch]$CheckOnly)
+#   ... -FromInstaller   run by JobSearchKit-Setup.exe: no shortcut, no launch, exit 2 if anything is missing
+param([switch]$CheckOnly, [switch]$FromInstaller)
 
 $ErrorActionPreference = "Stop"
 $Root = Split-Path -Parent $PSScriptRoot
@@ -10,6 +11,8 @@ Set-Location $Root
 . (Join-Path $PSScriptRoot "common.ps1")
 
 function Say($text, $color = "Gray") { Write-Host $text -ForegroundColor $color }
+# What could not be installed this time; the setup program only opens the app when this stays empty.
+$Missing = @()
 function Step($text) { Write-Host ""; Write-Host "== $text" -ForegroundColor Cyan }
 
 Say "Job Search Kit setup" "White"
@@ -32,7 +35,7 @@ function Ensure-Package($label, $exe, $wingetId, $extraArgs = @()) {
     & winget @wargs
     Refresh-Path
     $found = Find-Program $exe
-    if ($found) { Say "[ok] $label installed" "Green" } else { Say "[!] $label may need a restart of this window to be found." "Yellow" }
+    if ($found) { Say "[ok] $label installed" "Green" } else { Say "[!] $label may need a restart of this window to be found." "Yellow"; $script:Missing += $label }
 }
 
 Step "1/6  Programs"
@@ -49,7 +52,7 @@ else {
     Say "Installing Claude Code with Anthropic's official installer (https://claude.ai/install.ps1) ..."
     Invoke-RestMethod https://claude.ai/install.ps1 | Invoke-Expression
     Refresh-Path
-    if (Find-Program "claude") { Say "[ok] Claude Code installed" "Green" } else { Say "[!] Close this window and run Install.bat again to finish." "Yellow" }
+    if (Find-Program "claude") { Say "[ok] Claude Code installed" "Green" } else { Say "[!] Close this window and run Install.bat again to finish." "Yellow"; $Missing += "Claude Code" }
 }
 
 Step "3/6  LaTeX settings"
@@ -66,9 +69,14 @@ if ($python) {
     if ($CheckOnly) { & $python -c "import openpyxl, yaml; print('[ok] Python packages')" }
     else {
         & $python -m pip install --user --quiet --disable-pip-version-check -r (Join-Path $Root "requirements.txt")
-        Say "[ok] Python packages" "Green"
+        if ($LASTEXITCODE -eq 0) {
+            Say "[ok] Python packages" "Green"
+            # The launcher starts the app with this same Python, the one that has its packages.
+            New-Item -ItemType Directory -Force -Path (Join-Path $Root "runs") | Out-Null
+            Set-Content -Path (Join-Path $Root "runs\python-path.txt") -Value $python -Encoding ASCII
+        } else { Say "[!] The Python packages did not install." "Yellow"; $Missing += "Python packages" }
     }
-} else { Say "[!] Python not found yet; close this window and run Install.bat again." "Yellow" }
+} else { Say "[!] Python not found yet; close this window and run Install.bat again." "Yellow"; $Missing += "Python" }
 
 Step "5/6  Job-site tools"
 if ($python -and (Find-Program "bun") -and -not $CheckOnly) {
@@ -80,8 +88,15 @@ if ($python) { & $python (Join-Path $Root "tools\doctor.py") }
 
 if ($CheckOnly) { exit 0 }
 
+if ($FromInstaller) {
+    # The setup program makes the shortcuts and opens the app itself, and only when nothing is missing.
+    if ($Missing.Count) { Write-Host ""; Say "Not installed yet: $($Missing -join ', ')" "Yellow"; exit 2 }
+    exit 0
+}
+
 # From here on she only uses the app, so leave a way back to it and open it.
-$launcher = Join-Path $Root "Open dashboard.bat"
+$launcher = Join-Path $Root "Job Search Kit.exe"
+if (-not (Test-Path $launcher)) { $launcher = Join-Path $Root "Open dashboard.bat" }
 try {
     $desktop = [Environment]::GetFolderPath("Desktop")
     $shell = New-Object -ComObject WScript.Shell

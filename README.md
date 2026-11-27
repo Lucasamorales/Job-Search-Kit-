@@ -31,14 +31,23 @@ Built on the open-source [AI Job Search](https://github.com/ai-job-search-dev/ai
 
 ## Get started
 
-1. **Download** this project: click the green **Code** button, then **Download ZIP**, and unzip it into your *Documents* folder. (Or, with Git: `git clone <this repository's URL>`.)
-2. **Install**: open the folder and double-click **`Install.bat`**. It installs what's missing (Git, Python, Bun, MiKTeX for the PDFs, and Claude Code), checks everything, puts a **Job Search Kit** shortcut on your desktop and opens the app. It's safe to run again any time.
-3. **Set up in the app**: the app opens on its **Set up** page. Follow the steps there, top to bottom: connect your Claude account, add your CV, let Claude build your profile, answer a few questions, choose what to look for, check everything, try a test search, and start the daily search. No commands to type.
+1. **Download** `JobSearchKit-Setup-<version>.exe` from this repository's **Releases** page (right-hand side on GitHub).
+2. **Install**: double-click it. If Windows says *"Windows protected your PC"*, click **More info**, then **Run anyway** (the installer isn't code-signed). Press **Install**. A window then installs what the kit needs (Python, Claude Code, MiKTeX for the PDFs, Bun and Git), which can take 10-15 minutes the first time. Windows may ask once for permission to install Git (Claude Code needs it): click **Yes**.
+3. **Set up in the app**: when it finishes, the app opens on its **Set up** page. Follow the steps there, top to bottom: connect your Claude account, add your CV, let Claude build your profile, answer a few questions, choose what to look for, check everything, try a test search, and start the daily search. No commands to type.
 
-Prefer to do it in a chat with Claude? `Start-Claude.bat`, then `/setup`, `/doctor`, `/daily-run --dry-run` and `Schedule daily run.bat` do the same steps.
+From then on, open it from the **Job Search Kit** icon on your desktop or in the Start menu. If something couldn't be installed, restart the computer and open **Finish installing Job Search Kit** from the Start menu.
+
+Installing a newer version the same way keeps your profile, settings, applications and job-site choices. Uninstalling (Windows Settings, Apps) leaves them in the kit's folder too.
+
+Using the source instead of the installer: download or clone this repository, double-click **`Install.bat`**, and it does the same installs and opens the app. Prefer a chat with Claude? `Start-Claude.bat`, then `/setup`, `/doctor`, `/daily-run --dry-run` and `Schedule daily run.bat` do the same steps.
+
+### Making a release (for whoever maintains the kit)
+
+Push a version tag: `git tag v1.0.0`, then `git push origin v1.0.0`. The **Release** workflow runs the full verify on Windows, builds the installer (`scripts/build_installer.py`) and publishes it as a GitHub Release. To build it on your own computer you need Inno Setup 6; the installer lands in `build/`.
+
 ## The dashboard
 
-Open the **Job Search Kit** desktop shortcut (or double-click **`Open dashboard.bat`**) to see everything in your browser (it stays on this computer):
+Open the **Job Search Kit** icon (or double-click **`Open dashboard.bat`**) to see everything in the kit's own window (it stays on this computer, and closing the window closes the kit):
 
 - **Overview**: how many jobs are waiting, sent and in interview, the best matches, recent runs, and anything to fix.
 - **To Apply**: every prepared job with its CV, cover letter, form answers and contacts. Press **Applied** or **Skip** when you're done with one.

@@ -155,7 +155,7 @@ REQUIRED_ASK_RULES = [
 # remote shell (nothing in the workflow does either), and reads of credential
 # stores (Read denies also cover Bash cat/head/tail/sed on the path). Prefix
 # rules are tripwires, not walls: `curl -sS -d` is not caught by `curl -d`.
-# SECURITY.md says so. Extra deny rules are fine; removing one of these fails.
+# the README's safety section depends on it. Extra deny rules are fine; removing one of these fails.
 REQUIRED_DENY_RULES = [
     "Read(.env)",
     "Read(.env.*)",
@@ -451,7 +451,7 @@ def check_skill_tool_grants() -> None:
             errors.append(
                 f"{rel}: frontmatter `hooks`. A skill or command hook runs its command with no "
                 "prompt whenever its event fires while the skill is active; the template ships no "
-                "hooks (SECURITY.md), and settings.json hooks are held to ALLOWED_HOOKS."
+                "hooks (README, Safety and privacy), and settings.json hooks are held to ALLOWED_HOOKS."
             )
         if data is None:
             if path in commands:
@@ -459,7 +459,7 @@ def check_skill_tool_grants() -> None:
             errors.append(f"{rel}: missing or unterminated frontmatter (expected --- ... ---)")
             continue
         # A portal skill may grant exactly its own CLI and nothing else - that is
-        # the promise SECURITY.md makes.
+        # the README's promise that email is read-only.
         own_cli = _own_cli_grant(path)
         permitted = own_cli if own_cli else ALLOWED_SKILL_TOOLS
         for entry in _tool_entries(data.get("allowed-tools", "")):

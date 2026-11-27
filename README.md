@@ -5,10 +5,10 @@
 It never applies, sends or posts anything for you. You stay in control of every application.
 
 <p align="center">
-  <img src="assets/readme/route.svg" alt="The workflow: set up your profile, search, rank, tailor CV and letter, prepare for interviews, track results." width="100%">
+  <img src="docs/images/overview.png" alt="The Job Search Kit's Overview page, with made-up sample jobs." width="100%">
 </p>
 
-Built on the open-source [AI Job Search](https://github.com/ai-job-search-dev/ai-job-search) framework for [Claude Code](https://claude.com/claude-code) (MIT licence). This kit adds a daily automation, a two-way spreadsheet tracker, more job sites, a one-page CV option, a Windows installer and safety checks. See [Credits](#credits).
+Job Search Kit is an app built on [AI Job Search](https://github.com/ai-job-search-dev/ai-job-search), the open-source job-search framework for [Claude Code](https://claude.com/claude-code) by Mads Lorentzen and contributors. It is not that framework: it wraps it in a desktop app with its own setup, daily automation, tracker and installer, for people who never want to type a command. See [Based on AI Job Search](#based-on-ai-job-search) for what comes from where.
 
 ---
 
@@ -99,10 +99,21 @@ The daily run uses Claude for searching, scoring and writing, so it counts again
 - *A run didn't happen*: the computer must be on and you signed in. If it was off, the run starts when you next sign in, and the next report says how many days were missed.
 - *Signed out or out of usage*: on the **Set up** page, press **Open Claude** and sign in again. The next report flags the failed run.
 
-## Credits
+## Based on AI Job Search
 
-- [AI Job Search](https://github.com/ai-job-search-dev/ai-job-search) by Mads Lorentzen and contributors (MIT): the profile setup, scoring, CV and cover-letter workflow, interview prep and tracking this kit is built on. The framework's own guide is in [FRAMEWORK.md](FRAMEWORK.md) and [SETUP.md](SETUP.md).
-- [community-portals](https://github.com/ai-job-search-dev/community-portals) (MIT): the LinkedIn, freehire and Danish job-site tools.
-- This kit adds the daily automation (`/daily-run`, `/preferences`, `/doctor`, `tools/pipeline.py`), the dashboard (`app/`), the spreadsheet tracker, the Get on Board, Himalayas, We Work Remotely, Remote OK, Remotive and Startups Argentina job-site tools, the one-page CV template, and the Windows scripts. See [NOTICE](NOTICE).
+This app stands on [AI Job Search](https://github.com/ai-job-search-dev/ai-job-search) by **Mads Lorentzen and contributors**, released under the MIT licence. Thank you to them: the hard part of this kit is their work.
 
-MIT licence: see [LICENSE](LICENSE).
+**From AI Job Search** (kept as close to the original as possible):
+- Claude's workflow for building your profile, searching and scoring postings, writing tailored CVs and cover letters with a reviewer, interview prep and outcome tracking (`.claude/`, `tools/`).
+- The CV and cover-letter LaTeX templates, the safety guards and their tests.
+- The LinkedIn, freehire and Danish job-site tools, from [community-portals](https://github.com/ai-job-search-dev/community-portals) (MIT).
+
+The framework's own documentation (its guide, setup instructions, changelog, contributing and security policy) lives in [its repository](https://github.com/ai-job-search-dev/ai-job-search), not here.
+
+**Added by Job Search Kit:**
+- The desktop app: its own window, the Set up page that replaces every command, editable settings, To Apply and Applications with search, filters and pages, run logs, and the wizard's guided tour.
+- The daily automation: the unattended daily run, scheduling, the two-way Excel / Google Sheets tracker, contacts and message drafts, and the read-only email check.
+- More job sites (Get on Board, Startups Argentina, Himalayas, We Work Remotely, Remote OK, Remotive), any other site through web search, and a one-page CV template.
+- The Windows installer, launcher and release workflow.
+
+The full list of what came from where is in [NOTICE](NOTICE). The original copyright notice and MIT licence text are in [LICENSE](LICENSE). The fonts (Jersey 10 and Pixelify Sans) are under the SIL Open Font License, with their licences in `app/static/fonts/`.

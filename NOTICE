@@ -1,20 +1,30 @@
 Job Search Kit
 
-This project is built on, and includes, AI Job Search
-(https://github.com/ai-job-search-dev/ai-job-search), Copyright (c) 2026 Mads Lorentzen,
-and portal skills from community-portals
-(https://github.com/ai-job-search-dev/community-portals), Copyright (c) 2026 Mads Lorentzen and
-the community-portals contributors. Both are released under the MIT License; the full text is in
-LICENSE.
+Job Search Kit is an app built on AI Job Search (https://github.com/ai-job-search-dev/ai-job-search),
+Copyright (c) 2026 Mads Lorentzen and contributors, and includes job-site tools from community-portals
+(https://github.com/ai-job-search-dev/community-portals), Copyright (c) 2026 Mads Lorentzen and the
+community-portals contributors. Both are released under the MIT License. Its full text and the original
+copyright notice are in LICENSE, as that licence requires.
 
-Upstream code is kept as close to the original as possible so updates can be merged. Files added by
-this kit: .claude/commands/daily-run.md, .claude/commands/preferences.md, tools/pipeline.py,
-tools/doctor.py, tools/jobkit/, app/ (the dashboard), docs/, config/, scripts/, pyproject.toml,
-requirements-dev.txt, .env.example, the .bat launchers, templates/cv/harvard-one-page/,
-the getonbrd, himalayas, weworkremotely, remoteok, remotive and startupsargentina portal skills under
-.agents/skills/, tests/test_jobkit_*.py, README.md and NOTICE. Upstream's README is kept as FRAMEWORK.md.
-Small changes to upstream files: .claude/settings.json and tools/security_guards.py (permissions for the
-added tools and the read-only email rule), .claude/commands/setup.md (continues into /preferences),
-.gitignore (profile/ and runs/), CLAUDE.md (the kit's commands), two README tests (pointed at FRAMEWORK.md),
-.github/workflows/ci.yml (a verify job for the kit; the placeholder check runs here too), and the removal of
-upstream's release, funding and pull-request templates.
+From AI Job Search, the kit keeps the parts it runs on: Claude's commands and skills (.claude/), the
+tools (tools/, salary_lookup.py, job_scraper/), the CV and cover-letter templates (cv/, cover_letters/),
+the profile template (CLAUDE.md), documents/README.md, templates/README.md, tools/README_SALARY_TOOL.md,
+their tests (tests/) and the security guards. The framework's own project documents (its README,
+SETUP.md, CHANGELOG.md, CONTRIBUTING.md, SECURITY.md, AGENTS.md) and its README images are not part of
+the kit; they live in the framework's repository.
+
+Added by Job Search Kit: the app (app/), the daily automation (.claude/commands/daily-run.md,
+preferences.md, app-profile.md, tools/pipeline.py, tools/doctor.py, tools/jobkit/), the Windows
+installer and launcher (packaging/, scripts/), the settings schema (config/), the Get on Board,
+Startups Argentina, Himalayas, We Work Remotely, Remote OK and Remotive job-site tools under
+.agents/skills/, the one-page CV template (templates/cv/harvard-one-page/), the .bat launchers, the
+kit's tests (app/tests/, tests/test_jobkit_*.py), docs/, README.md, START HERE.md and this NOTICE.
+
+Small changes to framework files: .claude/settings.json and tools/security_guards.py (permissions for
+the added tools, the read-only email rule, and messages that point at this README),
+.claude/commands/setup.md (continues into the kit's settings; privacy advice points at this README),
+.gitignore, two framework tests re-pointed at this README, and .github/workflows/ci.yml.
+
+Fonts in app/static/fonts/ are under the SIL Open Font License 1.1 (licence texts alongside them):
+Jersey 10, Copyright 2023 The Soft Type Project Authors; Pixelify Sans, Copyright 2021 The Pixelify
+Sans Project Authors.

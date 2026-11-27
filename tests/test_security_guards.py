@@ -204,7 +204,7 @@ class AskDenyRuleTests(GuardRepoFixture):
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 
     def test_required_rules_are_the_shipped_shapes(self):
-        # The constants are the contract SECURITY.md describes; pin the two
+        # The constants are the contract the security guards enforce; pin the two
         # groups that matter most so a rename cannot quietly drop them.
         self.assertIn("Read(.env)", security_guards.REQUIRED_DENY_RULES)
         self.assertIn("Read(~/.ssh/**)", security_guards.REQUIRED_DENY_RULES)
@@ -275,7 +275,7 @@ class SkillGrantGuardTests(GuardRepoFixture):
         self.assertIn("other-search", result.stdout)
 
     def test_portal_skill_may_not_grant_core_tools(self):
-        # SECURITY.md promises "exactly that portal's own cli/src/cli.ts and
+        # The guards promise "exactly that portal's own cli/src/cli.ts and
         # nothing else"; the guard has to make that true.
         self.write_skill(
             self.portal_skill,

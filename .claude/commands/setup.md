@@ -23,7 +23,7 @@ visibility cannot be determined — warn now and wait:
 > employment history, salary expectations) into **tracked** files, and anything you
 > commit *and push* to that fork is visible to anyone. Two safe options: keep your
 > profile commits local and never push them, or push to a **private** repository
-> instead — SETUP.md section 8 has the two-minute private-remote recipe. Want to
+> instead (the README's "Safety and privacy" section explains why). Want to
 > continue with the setup?
 
 Wait for the user's confirmation before showing the path prompt. A private origin, no
@@ -423,7 +423,7 @@ Present a summary:
 > **Privacy note:** the files above now contain your personal data and are *tracked by git*.
 > A GitHub fork of the template is always public (forks of public repos cannot be made
 > private), so do not push these commits to a fork. Keep them local, or push to a private
-> repository instead - see SETUP.md section 8 for the private-remote setup.
+> repository instead - see the README's "Safety and privacy" section.
 >
 > **Try it out:**
 > - Run `/scrape` to search for matching jobs right now

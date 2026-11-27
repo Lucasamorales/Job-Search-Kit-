@@ -132,3 +132,5 @@ runs/
 artifacts/
 # dashboard theme images (background, tour portrait)
 !app/static/img/*.png
+# docs/images: README screenshots of the app (demo data only)
+!docs/images/*.png

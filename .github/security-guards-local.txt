@@ -3,3 +3,5 @@
 !profile/README.md
 # The dashboard theme's images (background, tour portrait); every other .png stays ignored.
 !app/static/img/*.png
+# README screenshots of the app, made from the demo data.
+!docs/images/*.png

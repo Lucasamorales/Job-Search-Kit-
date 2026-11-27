@@ -192,7 +192,10 @@ class LegacyEncodingTests(UpstreamCheckerRepoFixture):
         super().setUp()
         # Use the actual shipped framework files, whose UTF-8 prose git show
         # returns, rather than a constructed string passed to run_git().
-        for rel in FRAMEWORK_FILES:
+        # Job Search Kit does not ship AGENTS.md (it is the framework's own file).
+        shipped = [rel for rel in FRAMEWORK_FILES if (REPO_ROOT / rel).is_file()]
+        self.assertGreater(len(shipped), 10, "the kit still ships the framework's skill files")
+        for rel in shipped:
             shutil.copy(REPO_ROOT / rel, self.root / rel)
         subprocess.run(["git", "add", "-A"], cwd=self.root, check=True, capture_output=True)
         subprocess.run(["git", "commit", "-qm", "copy actual framework files"], cwd=self.root, check=True, capture_output=True)

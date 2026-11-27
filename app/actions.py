@@ -92,7 +92,17 @@ def _permission_mode() -> str:
 
 
 def claude_argv(claude: str, prompt: str) -> list[str]:
-    return [claude, "-p", prompt, "--permission-mode", _permission_mode(), "--output-format", "text"]
+    # stream-json (it needs --verbose with -p) reports every step live, for Set up's progress line.
+    return [
+        claude,
+        "-p",
+        prompt,
+        "--permission-mode",
+        _permission_mode(),
+        "--output-format",
+        "stream-json",
+        "--verbose",
+    ]
 
 
 @dataclass(frozen=True)

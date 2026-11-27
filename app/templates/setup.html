@@ -21,7 +21,16 @@
 {% macro task_box(step, show_log=true) %}
   {% set t = step.task %}
   {% if t and t.running %}
-    <p class="taskline running" role="status"><span class="spinner" aria-hidden="true"></span> {{ t.label }}… started {{ t.started[11:16] }}. This page updates by itself.</p>
+    {% set w = working if working.busy == t.kind else {} %}
+    <div class="working" role="status" aria-live="polite" data-working="{{ t.kind }}" data-started="{{ t.started }}">
+      <div class="sigil" aria-hidden="true"><span class="ring"></span><span class="ring inner"></span><span class="orb"></span></div>
+      <div class="working-text">
+        <div class="working-title">{{ t.label }}…</div>
+        <div class="working-lore" data-lore></div>
+        <div class="working-activity" data-activity>{% if w.latest %}{{ w.latest }}{% if w.actions %} <span class="muted">· step {{ w.actions }}</span>{% endif %}{% endif %}</div>
+        <div class="working-time"><span data-elapsed>started {{ t.started[11:16] }}</span>{% if w.typical %} · {{ w.typical }}{% endif %}. You can leave this page; it carries on.</div>
+      </div>
+    </div>
   {% elif t and t.status in ('failed', 'interrupted') %}
     <p class="flash bad">{{ t.message }}</p>
     {% if show_log and logs.get(t.kind) %}<details><summary>Show what happened</summary><pre class="log">{{ logs.get(t.kind) }}</pre></details>{% endif %}

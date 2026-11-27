@@ -75,12 +75,16 @@ def log_path(kind: str) -> Path:
     return tasks_dir() / f"{kind}.log"
 
 
-def log_tail(kind: str) -> str:
+def log_text(kind: str) -> str:
     path = log_path(kind)
-    if not path.is_file():
-        return ""
-    text = path.read_text(encoding="utf-8", errors="replace")
-    return text[-LOG_TAIL_CHARS:]
+    return path.read_text(encoding="utf-8", errors="replace") if path.is_file() else ""
+
+
+def log_tail(kind: str) -> str:
+    """The end of a step's output as readable text (Claude's live JSON events turned back into prose)."""
+    from app.activity import parse
+
+    return parse(log_text(kind)).readable[-LOG_TAIL_CHARS:]
 
 
 def _now() -> str:

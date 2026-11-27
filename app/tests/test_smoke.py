@@ -6,7 +6,7 @@ import re
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import ConsoleMessage, FilePayload, Page, expect
+from playwright.sync_api import ConsoleMessage, FilePayload, Page, expect, sync_playwright
 
 
 @pytest.mark.smoke
@@ -129,3 +129,67 @@ def test_filters_pick_a_job_and_page_through(page: Page, live_url: str) -> None:
     page.locator('[data-job="hooli_analytics_engineer"]').get_by_role("button", name="Skip").click()
     expect(page).to_have_url(re.compile(r"q=hooli"))  # back on the same filtered list
     expect(page.get_by_text("No jobs match these filters.")).to_be_visible()
+
+
+@pytest.mark.smoke
+def test_a_finished_step_slides_in_a_notification(page: Page, live_url: str, demo_root: Path) -> None:
+    page.goto(f"{live_url}/to-apply")
+    page.wait_for_load_state("networkidle")  # the first visit only learns what already happened
+    tasks = demo_root / "runs" / "app-tasks"
+    tasks.mkdir(parents=True, exist_ok=True)
+    (tasks / "check.json").write_text(
+        '{"kind": "check", "status": "ok", "started": "2026-11-27T18:00:00", '
+        '"finished": "2026-11-27T18:00:30", "pid": 1, "message": "", "exit_code": 0}',
+        encoding="utf-8",
+    )
+    toast = page.locator(".toast")
+    expect(toast).to_have_count(1, timeout=12000)
+    expect(toast.locator(".toast-title")).to_have_text("Everything checks out")
+    expect(toast).to_have_attribute("href", "/setup#step-test")
+    page.reload()  # a notice is shown once, not again on the next page
+    page.wait_for_function("Number(document.body.dataset.noticeChecks || 0) >= 1")
+    expect(page.locator(".toast")).to_have_count(0)
+
+
+@pytest.mark.smoke
+def test_a_running_step_ticks_and_shows_what_claude_is_doing(demo_root: Path) -> None:
+    from app.server import create_app
+    from app.serving import bind, make_server, serve_in_thread
+    from app.settings import AppSettings
+    from app.tests.conftest import FakeSystem
+
+    tasks = demo_root / "runs" / "app-tasks"
+    tasks.mkdir(parents=True, exist_ok=True)
+    (tasks / "profile-build.json").write_text(
+        '{"kind": "profile-build", "status": "running", "started": "2026-11-27T17:27:38", "pid": 1}',
+        encoding="utf-8",
+    )
+    step = '{"type": "assistant", "message": {"content": [{"type": "tool_use", "name": "Read", '
+    (tasks / "profile-build.log").write_text(
+        step + '"input": {"file_path": "cv.pdf"}}]}}\n', encoding="utf-8"
+    )
+    sock = bind("127.0.0.1", 0)
+    port = sock.getsockname()[1]
+    server = make_server(create_app(AppSettings(root=demo_root, port=port), system=FakeSystem(alive=True)))
+    thread = serve_in_thread(server, sock)
+    try:
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch()
+            tab = browser.new_page()
+            tab.goto(f"http://127.0.0.1:{port}/setup")
+            panel = tab.locator('[data-working="profile-build"]')
+            expect(panel.locator("[data-activity]")).to_contain_text("Reading your CV")
+            expect(panel.locator("[data-elapsed]")).to_contain_text("so far")
+            expect(panel.locator("[data-lore]")).not_to_be_empty()
+            (tasks / "profile-build.log").write_text(
+                step
+                + '"input": {"file_path": "cv.pdf"}}]}}\n'
+                + step.replace("Read", "Write")
+                + '"input": {"file_path": "profile/config.yaml"}}]}}\n',
+                encoding="utf-8",
+            )
+            expect(panel.locator("[data-activity]")).to_contain_text("Writing your settings", timeout=8000)
+            browser.close()
+    finally:
+        server.should_exit = True
+        thread.join()

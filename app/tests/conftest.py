@@ -57,6 +57,8 @@ class FakeSystem:
     signed: bool = True
     scheduled: bool = False
     alive: bool = False
+    release: str | None = None  # the newest version GitHub would report
+    release_asks: int = 0
     behaviour: Behaviour = field(default=lambda argv: (0, ""))
     started: list[list[str]] = field(default_factory=list)
     windows: list[list[str]] = field(default_factory=list)
@@ -85,6 +87,10 @@ class FakeSystem:
 
     def open_window(self, argv: list[str], cwd: Path) -> None:
         self.windows.append(argv)
+
+    def latest_release(self) -> str | None:
+        self.release_asks += 1
+        return self.release
 
 
 @pytest.fixture

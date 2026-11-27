@@ -158,7 +158,9 @@ def main(argv: list[str] | None = None) -> int:
         ],
         check=True,
     )
-    shipped = [*paths, LAUNCHER]
+    # The installed app reads its version here, to tell the user when a newer one is out.
+    (PAYLOAD / "VERSION").write_text(version + "\n", encoding="utf-8")
+    shipped = [*paths, LAUNCHER, "VERSION"]
     (BUILD / "files.iss").write_text(files_section(shipped), encoding="utf-8")
 
     try:

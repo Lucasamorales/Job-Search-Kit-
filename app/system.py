@@ -7,6 +7,7 @@ a fake and never start a real program or register a real scheduled task.
 from __future__ import annotations
 
 import json
+import logging
 import os
 import subprocess
 import sys
@@ -15,6 +16,7 @@ from typing import IO, Protocol
 
 from jobkit import envpaths
 
+log = logging.getLogger("app.system")
 TASK_NAME = "Job Search Kit - daily run"
 # Started from its icon the dashboard has no console, so Windows gives every console program it runs a
 # window of its own that flashes open and shut. This keeps them hidden (it means nothing off Windows).
@@ -52,6 +54,8 @@ class System(Protocol):
     def start(self, argv: list[str], cwd: Path, output: IO[bytes]) -> Process: ...
 
     def open_window(self, argv: list[str], cwd: Path) -> None: ...
+
+    def latest_release(self) -> str | None: ...
 
 
 def _claude_state() -> dict[str, object]:
@@ -129,3 +133,21 @@ class RealSystem:
 
     def open_window(self, argv: list[str], cwd: Path) -> None:
         subprocess.Popen(argv, cwd=cwd, creationflags=NEW_CONSOLE)  # noqa: S603 - fixed launcher in the kit
+
+    def latest_release(self) -> str | None:
+        """The newest published version of the kit on GitHub, or None when it can't be reached."""
+        import urllib.request
+
+        from app.updates import REPO
+
+        request = urllib.request.Request(
+            f"https://api.github.com/repos/{REPO}/releases/latest",
+            headers={"Accept": "application/vnd.github+json", "User-Agent": "job-search-kit-update-check"},
+        )
+        try:
+            with urllib.request.urlopen(request, timeout=8) as response:  # noqa: S310 - fixed https URL
+                tag = json.loads(response.read().decode("utf-8")).get("tag_name")
+        except (OSError, ValueError) as exc:
+            log.info("update check unavailable", extra={"error": str(exc)})
+            return None
+        return str(tag) if tag else None

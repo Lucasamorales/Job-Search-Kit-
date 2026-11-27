@@ -27,6 +27,7 @@
   </footer>
   {# Guided tour: mount point and state URL. See docs/TUTORIAL-HOOKS.md. #}
   <div id="tour-root" data-state-url="/api/state" data-page="{{ active }}"></div>
+  <script src="{{ url_for('static', path='app.js') }}" defer></script>
   {% if tour_script %}<script src="{{ url_for('static', path='tour.js') }}" defer></script>{% endif %}
 </body>
 </html>

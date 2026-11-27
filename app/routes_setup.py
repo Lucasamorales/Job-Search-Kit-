@@ -10,11 +10,11 @@ from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse, Resp
 from jobkit import config as cfgmod
 from jobkit import tracker
 
-from app import actions, config_form, setup_flow, sites
+from app import actions, activity, config_form, notices, setup_flow, sites, updates
 from app.routes import page
 from app.settings import AppSettings
 from app.system import System
-from app.tasks import LABELS, BusyError, Finisher, Kind, TaskManager, log_tail
+from app.tasks import LABELS, BusyError, Finisher, Kind, TaskManager, log_tail, log_text
 
 log = logging.getLogger("app.routes_setup")
 router = APIRouter()
@@ -90,6 +90,7 @@ async def setup_page(request: Request) -> HTMLResponse:
         setup_flash=flash,
         setup_flash_kind=kind,
         logs={k: log_tail(k) for k in LABELS},
+        working=working_now(_tasks(request)),
         first_page=FIRST_LABELS.get(request.query_params.get("first", "")),
     )
 
@@ -135,6 +136,7 @@ async def upload_cv(request: Request, cv: Annotated[UploadFile, File()]) -> Resp
             setup_flash=str(exc),
             setup_flash_kind="bad",
             logs={k: log_tail(k) for k in LABELS},
+            working=working_now(_tasks(request)),
         )
     return _back("cv-saved", "step-profile")
 
@@ -257,6 +259,37 @@ async def pause_daily(request: Request) -> Response:
         actions.SCHEDULE_TIMEOUT_S,
         anchor="step-daily",
     )
+
+
+def working_now(tasks: TaskManager) -> dict[str, object]:
+    """The running step, its live activity and how long it usually takes (None fields when idle)."""
+    busy = tasks.current()
+    if busy is None:
+        return {"busy": None}
+    now = activity.parse(log_text(busy.kind))
+    return {
+        "busy": busy.kind,
+        "label": busy.label,
+        "started": busy.started,
+        "typical": activity.TYPICAL.get(busy.kind, ""),
+        "actions": now.actions,
+        "latest": now.latest,
+    }
+
+
+@router.get("/api/notices")
+async def notices_now(request: Request) -> JSONResponse:
+    """Notifications for every page: finished steps and runs, and a new version when there is one."""
+    settings = _settings(request)
+    if not settings.demo:
+        updates.refresh_in_background(settings.root, _system(request))
+    return JSONResponse(notices.collect(_tasks(request), settings.root))
+
+
+@router.get("/api/activity")
+async def activity_now(request: Request) -> JSONResponse:
+    """What the running step is doing, for the Set up page's progress line."""
+    return JSONResponse(working_now(_tasks(request)))
 
 
 @router.get("/api/state")

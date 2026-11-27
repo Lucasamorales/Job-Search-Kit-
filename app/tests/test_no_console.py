@@ -42,7 +42,8 @@ def test_the_daily_task_check_runs_hidden(monkeypatch: pytest.MonkeyPatch) -> No
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     assert system.RealSystem().schedule_exists() is False
-    assert calls[0]["creationflags"] == subprocess.CREATE_NO_WINDOW
+    assert system.NO_WINDOW != 0  # CREATE_NO_WINDOW on Windows
+    assert calls[0]["creationflags"] == system.NO_WINDOW
 
 
 def test_the_check_uses_the_console_python_next_to_pythonw(tmp_path: Path) -> None:

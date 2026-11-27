@@ -18,7 +18,14 @@ from jobkit import envpaths
 TASK_NAME = "Job Search Kit - daily run"
 # Started from its icon the dashboard has no console, so Windows gives every console program it runs a
 # window of its own that flashes open and shut. This keeps them hidden (it means nothing off Windows).
-NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+# The flags exist only on Windows; an if-statement (not a conditional expression) lets the type checker
+# skip the Windows branch when it checks the code as Linux, as CI does.
+if sys.platform == "win32":
+    NO_WINDOW = subprocess.CREATE_NO_WINDOW
+    NEW_CONSOLE = subprocess.CREATE_NEW_CONSOLE
+else:
+    NO_WINDOW = 0
+    NEW_CONSOLE = 0
 
 
 class Process(Protocol):
@@ -121,5 +128,4 @@ class RealSystem:
         )
 
     def open_window(self, argv: list[str], cwd: Path) -> None:
-        flags = subprocess.CREATE_NEW_CONSOLE if sys.platform == "win32" else 0
-        subprocess.Popen(argv, cwd=cwd, creationflags=flags)  # noqa: S603 - fixed launcher in the kit
+        subprocess.Popen(argv, cwd=cwd, creationflags=NEW_CONSOLE)  # noqa: S603 - fixed launcher in the kit

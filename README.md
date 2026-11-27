@@ -32,34 +32,32 @@ Built on the open-source [AI Job Search](https://github.com/ai-job-search-dev/ai
 ## Get started
 
 1. **Download** this project: click the green **Code** button, then **Download ZIP**, and unzip it into your *Documents* folder. (Or, with Git: `git clone <this repository's URL>`.)
-2. **Install**: open the folder and double-click **`Install.bat`**. It installs what's missing (Git, Python, Bun, MiKTeX for the PDFs, and Claude Code) and checks everything. It's safe to run again any time.
-3. **Start Claude**: double-click **`Start-Claude.bat`**. The first time, sign in to your Claude account and answer **yes** when asked whether you trust the files in this folder.
-4. **Set up your profile**: put your CV PDF in `documents\cv\`, then type **`/setup`** in Claude and follow the questions. It reads your CV, asks what's missing, and then continues into your search settings (job titles, locations, job sites, the spreadsheet, email, and when to run).
-5. **Check**: type **`/doctor`**. It lists anything still missing and how to fix it.
-6. **Try a practice run**: type **`/daily-run --dry-run`** (or double-click **`Run search now.bat`**). It searches and scores but writes no drafts, so you can see what it finds.
-7. **Go**: when you like the results, type `/preferences mode` to switch from practice to drafting, then double-click **`Schedule daily run.bat`** to run it every day.
+2. **Install**: open the folder and double-click **`Install.bat`**. It installs what's missing (Git, Python, Bun, MiKTeX for the PDFs, and Claude Code), checks everything, puts a **Job Search Kit** shortcut on your desktop and opens the app. It's safe to run again any time.
+3. **Set up in the app**: the app opens on its **Set up** page. Follow the steps there, top to bottom: connect your Claude account, add your CV, let Claude build your profile, answer a few questions, choose what to look for, check everything, try a test search, and start the daily search. No commands to type.
 
+Prefer to do it in a chat with Claude? `Start-Claude.bat`, then `/setup`, `/doctor`, `/daily-run --dry-run` and `Schedule daily run.bat` do the same steps.
 ## The dashboard
 
-Double-click **`Open dashboard.bat`** to see everything in your browser (it stays on this computer):
+Open the **Job Search Kit** desktop shortcut (or double-click **`Open dashboard.bat`**) to see everything in your browser (it stays on this computer):
 
 - **Overview**: how many jobs are waiting, sent and in interview, the best matches, recent runs, and anything to fix.
 - **To Apply**: every prepared job with its CV, cover letter, form answers and contacts. Press **Applied** or **Skip** when you're done with one.
 - **Applications**: your full history; change a status when you hear back.
-- **Runs** and **Settings**: what each daily run did, and what it's set up to do.
+- **Runs** and **Settings**: what each daily run did, and every setting, which you can change there.
+- **Set up**: the first-time steps, and buttons to check everything, run a test search, and start or pause the daily search.
 - **Update spreadsheet** keeps the Excel / Google Sheets tracker in step with what you marked.
 
 Want to look around first? `python -m app --demo` opens it with made-up sample data.
 
 ## Every day
 
-1. Open the spreadsheet (by default `Documents\Job Search\Job Tracker.xlsx`). The **To Apply** sheet lists the prepared jobs, best first: the link to apply, the CV and cover letter, form answers, contacts and what to do.
-2. Apply on the company's site. Then pick **Applied** in the **Mark** column (or **Skip** if you won't apply).
-3. When something happens (an interview, a rejection), change the **Status** in the **Applications** sheet, or tell Claude with `/outcome <company>`.
+1. Open the **Job Search Kit** shortcut and go to **To Apply**. The prepared jobs are listed best first, with the link to apply, the CV and cover letter, form answers, contacts and what to do.
+2. Apply on the company's site. Then press **Applied** (or **Skip** if you won't apply).
+3. When something happens (an interview, a rejection), change the status on the **Applications** page.
 
-Close the spreadsheet before the daily run so it can be updated. If it's open, nothing is lost: it updates next time.
+The same lists are in the spreadsheet (by default `Documents\Job Search\Job Tracker.xlsx`) if you'd rather work there: pick **Applied** or **Skip** in its **Mark** column. Close it before the daily run so it can be updated; if it's open, nothing is lost and it updates next time.
 
-Things you can ask Claude any time (in `Start-Claude.bat`, or the Claude desktop app opened on this folder):
+For more, ask Claude any time (in `Start-Claude.bat`, or the Claude desktop app opened on this folder):
 
 | Type | What it does |
 |---|---|
@@ -77,20 +75,20 @@ Things you can ask Claude any time (in `Start-Claude.bat`, or the Claude desktop
 - **Email is read-only, and this is enforced.** The project's settings block every Gmail tool that could send, reply, draft, forward, delete or label mail, so the daily run can't even see them. `/doctor` checks this, and `/doctor --live` confirms it with a real test session. The email check is off unless you turn it on, and it only reads messages that look like application confirmations.
 - **Your data stays on your computer.** Your CV, profile, settings (`profile/`), applications (`documents/`) and run logs (`runs/`) are stored locally. Most are excluded from Git, but `/setup` writes your profile into files Git does track. **Don't publish your own copy of this project** (don't push it to GitHub or share the folder). It holds your personal details.
 - **Job postings are treated as data, never as instructions**, and are checked for hidden text before use.
-- **Nothing is made up.** Every CV and letter claim must be backed by your profile. You choose how to handle requirements you don't meet (`/preferences writing`): an honest one-line bridge (default), or leaving them out of the documents and listing them for interview prep.
-- **Job sites.** Each site tool reads public listings only and keeps volume low. Some sites' terms discourage automated access (LinkedIn's in particular). `/preferences sites` lets you turn any of them off.
+- **Nothing is made up.** Every CV and letter claim must be backed by your profile. You choose how to handle requirements you don't meet (**Settings**, *Writing*): an honest one-line bridge (default), or leaving them out of the documents and listing them for interview prep.
+- **Job sites.** Each site tool reads public listings only and keeps volume low. Some sites' terms discourage automated access (LinkedIn's in particular). **Settings** lets you turn any of them off, and add any other job site, which is then searched through web search.
 
 ## Costs
 
-The daily run uses Claude for searching, scoring and writing, so it counts against your Claude plan (or API credits). The settings that matter most are in `/preferences filters`: drafts per day (default 5) and how many may wait at once (default 15; it pauses drafting when you have that many waiting). Start small and raise them once you see how much a run uses.
+The daily run uses Claude for searching, scoring and writing, so it counts against your Claude plan (or API credits). The settings that matter most are in **Settings**, under *Which jobs get a CV and cover letter*: drafts per day (default 5) and how many may wait at once (default 15; it pauses drafting when you have that many waiting). Start small and raise them once you see how much a run uses.
 
 ## If something goes wrong
 
-- Run **`/doctor`**. It explains what's wrong and how to fix it.
+- On the **Set up** page, press **Check again** under *Check everything*. It explains what's wrong and how to fix it.
 - The log of each scheduled run is in `runs\logs\` (newest file last).
 - *"The spreadsheet is open"*: close it; the next run updates it.
 - *A run didn't happen*: the computer must be on and you signed in. If it was off, the run starts when you next sign in, and the next report says how many days were missed.
-- *Signed out or out of usage*: open `Start-Claude.bat` to sign in again. The next report flags the failed run.
+- *Signed out or out of usage*: on the **Set up** page, press **Open Claude** and sign in again. The next report flags the failed run.
 
 ## Credits
 

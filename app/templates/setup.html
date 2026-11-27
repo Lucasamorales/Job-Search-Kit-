@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+{% block head %}{% if flow.busy %}<meta http-equiv="refresh" content="5">{% endif %}{% endblock %}
+{% block content %}
+{% macro task_box(step, show_log=true) %}
+  {% set t = step.task %}
+  {% if t and t.running %}
+    <p class="taskline running" role="status"><span class="spinner" aria-hidden="true"></span> {{ t.label }}… started {{ t.started[11:16] }}. This page updates by itself.</p>
+  {% elif t and t.status in ('failed', 'interrupted') %}
+    <p class="flash bad">{{ t.message }}</p>
+    {% if show_log and logs.get(t.kind) %}<details><summary>Show what happened</summary><pre class="log">{{ logs.get(t.kind) }}</pre></details>{% endif %}
+  {% endif %}
+{% endmacro %}
+
+<h1>Set up</h1>
+<p class="muted">Do these once, in order. Each step turns green when it's done.</p>
+
+{% if flow.demo %}<p class="flash warn">This is the demo. You can look around, but buttons that start programs are turned off.</p>{% endif %}
+{% if setup_flash %}<p class="flash {{ setup_flash_kind }}" role="status">{{ setup_flash }}</p>{% endif %}
+{% if flow.complete %}
+<section class="panel donebox" data-tour="setup-complete">
+  <h2>All set</h2>
+  <p>The daily search is on. Each day, open <a href="/to-apply">To Apply</a>, apply to the jobs you like, and press <strong>Applied</strong> or <strong>Skip</strong>.</p>
+</section>
+{% endif %}
+
+<ol class="steps">
+{% for step in flow.steps %}
+  {% set busy = flow.busy is not none %}
+  <li class="step {{ step.state }}" id="step-{{ step.key }}" data-tour="setup-{{ step.key }}">
+    <div class="stephead">
+      <span class="stepnum" aria-hidden="true">{% if step.done %}✓{% else %}{{ loop.index }}{% endif %}</span>
+      <h2>{{ step.title }}</h2>
+      <span class="badge {{ 'ok' if step.done else ('warn' if step.state == 'current' else '') }}">{{ 'done' if step.done else ('next' if step.state == 'current' else 'to do') }}</span>
+    </div>
+    <div class="stepbody">
+
+    {% if step.key == 'claude' %}
+      {% if not step.info.installed %}
+        <p>Claude isn't installed on this computer yet. Double-click <strong>Install.bat</strong> in the Job Search Kit folder, wait for it to finish, then come back here.</p>
+      {% elif not step.info.trusted %}
+        <p>Press the button. A Claude window opens:</p>
+        <ol class="small-steps"><li>Sign in with your Claude account.</li><li>When it asks whether you trust this folder, answer <strong>Yes</strong>.</li><li>Close that window and press <em>Refresh</em> here.</li></ol>
+        <div class="actions">
+          <form method="post" action="/setup/claude"><button class="primary" data-tour="setup-claude-open">Open Claude</button></form>
+          <a class="button" href="/setup#step-claude">Refresh</a>
+        </div>
+      {% else %}
+        <p>Connected.</p>
+        <form method="post" action="/setup/claude"><button data-tour="setup-claude-reopen">Open Claude (to sign in again)</button></form>
+      {% endif %}
+
+    {% elif step.key == 'cv' %}
+      {% if step.info.files %}<p>Your CV: <strong>{{ step.info.files[0].name }}</strong></p>{% else %}<p>Choose your CV as a PDF file.</p>{% endif %}
+      <form method="post" action="/setup/cv" enctype="multipart/form-data" class="actions">
+        <label class="visually-hidden" for="cv-file">CV file</label>
+        <input id="cv-file" type="file" name="cv" accept=".pdf,application/pdf" required data-tour="setup-cv-file">
+        <button class="{{ 'primary' if step.state == 'current' else '' }}" data-tour="setup-cv-upload">{{ 'Use this CV' if not step.done else 'Replace it' }}</button>
+      </form>
+
+    {% elif step.key == 'profile' %}
+      {{ task_box(step) }}
+      {% if step.done and step.info.result and step.info.result.summary %}
+        <p>Here's what Claude understood from your CV:</p>
+        <ul>{% for line in step.info.result.summary %}<li>{{ line }}</li>{% endfor %}</ul>
+      {% elif step.done %}
+        <p>Your profile is ready.</p>
+      {% elif not (step.task and step.task.running) %}
+        <p>Claude reads your CV and writes your profile: your experience, skills and the job titles to search for. It takes a few minutes.</p>
+      {% endif %}
+      {% if not (step.task and step.task.running) %}
+      <form method="post" action="/setup/profile">
+        <button class="{{ 'primary' if step.state == 'current' else '' }}" {% if busy or not flow.step('cv').done %}disabled{% endif %} data-tour="setup-profile-build">{{ 'Build it again' if step.done else 'Build my profile' }}</button>
+      </form>
+      {% endif %}
+
+    {% elif step.key == 'questions' %}
+      {{ task_box(step) }}
+      {% set qs = step.info.questions %}
+      {% if not flow.step('profile').done %}
+        <p class="muted">This comes after your profile.</p>
+      {% elif not qs %}
+        <p>Nothing to ask: your CV covered it.</p>
+      {% elif step.task and step.task.running %}
+      {% else %}
+        {% if step.done %}<p>Thanks, your answers are in your profile. You can change them and save again.</p>
+        {% else %}<p>Your CV didn't say these. Answer what you like; blank ones are skipped.</p>{% endif %}
+        <form method="post" action="/setup/answers" class="questions" data-tour="setup-questions-form">
+          {% for q in qs %}
+          <div class="field">
+            <label for="{{ q.id }}"><span class="muted small">{{ q.topic }}</span><br>{{ q.question }}</label>
+            {% if q.hint %}<div class="muted small">{{ q.hint }}</div>{% endif %}
+            <textarea id="{{ q.id }}" name="{{ q.id }}" rows="2">{{ step.info.answers.get(q.id) or q.suggested }}</textarea>
+          </div>
+          {% endfor %}
+          <div class="actions">
+            <button class="primary" name="action" value="finish" {% if busy %}disabled{% endif %}>Save my answers</button>
+            {% if not step.done %}<button name="action" value="skip">Skip for now</button>{% endif %}
+          </div>
+        </form>
+      {% endif %}
+
+    {% elif step.key == 'settings' %}
+      {% if step.done %}<p>Saved. You can change them any time in Settings.</p>
+      {% else %}<p>Pick the job titles, places, pay and how many CVs a day.{% if flow.step('profile').done %} Claude filled in what it could from your CV.{% endif %}</p>{% endif %}
+      {% if step.info.problem and flow.step('profile').done %}<p class="muted small">{{ step.info.problem.splitlines()[0] }}</p>{% endif %}
+      <a class="button {{ 'primary' if step.state == 'current' else '' }}" href="/settings" data-tour="setup-settings-open">{{ 'Change settings' if step.done else 'Open settings' }}</a>
+
+    {% elif step.key == 'check' %}
+      {{ task_box(step, show_log=not step.info['items']) }}
+      {% set problems = step.info['items'] | selectattr('status', 'in', ['FAIL', 'WARN']) | list %}
+      {% if step.info['items'] and not (step.task and step.task.running) %}
+        {% if problems %}
+          <ul class="checklist">
+          {% for item in problems %}
+            <li class="{{ 'bad' if item.status == 'FAIL' else 'warn' }}"><strong>{{ item.check }}</strong>{% if item.detail %}: {{ item.detail }}{% endif %}
+              {% if item.fix %}<div class="muted small">How to fix: {{ item.fix }}</div>{% endif %}</li>
+          {% endfor %}
+          </ul>
+        {% else %}<p>Everything the daily search needs is in place.</p>{% endif %}
+      {% elif not step.info['items'] %}
+        <p>Makes sure the programs, your profile, your settings and the safety rules are all in place. Takes under a minute.</p>
+      {% endif %}
+      {% if not (step.task and step.task.running) %}
+      <form method="post" action="/setup/check"><button class="{{ 'primary' if step.state == 'current' else '' }}" {% if busy %}disabled{% endif %} data-tour="setup-check-run">{{ 'Check again' if step.info['items'] else 'Check everything' }}</button></form>
+      {% endif %}
+
+    {% elif step.key == 'test' %}
+      {{ task_box(step) }}
+      {% if step.done %}<p>Done. See what it found on the <a href="/runs">Runs</a> page.</p>
+      {% elif not (step.task and step.task.running) %}<p>Searches the job sites and scores what it finds, without writing any CVs yet, so you can see if it's looking in the right places. It can take a while.</p>{% endif %}
+      {% if not (step.task and step.task.running) %}
+      <form method="post" action="/setup/test-search"><button class="{{ 'primary' if step.state == 'current' else '' }}" {% if busy or not flow.trusted %}disabled{% endif %} data-tour="setup-test-run">{{ 'Run another test' if step.done else 'Run a test search' }}</button></form>
+      {% endif %}
+
+    {% elif step.key == 'daily' %}
+      {{ task_box(step) }}
+      {% if step.done %}
+        <p>On. Every day at <strong>{{ step.info.time }}</strong> it searches and writes CVs and cover letters for the best matches.</p>
+        <form method="post" action="/setup/pause"><button {% if busy %}disabled{% endif %} data-tour="setup-daily-pause">Pause the daily search</button></form>
+      {% elif not (step.task and step.task.running) %}
+        <p>{% if step.info.time %}Every day at <strong>{{ step.info.time }}</strong>{% else %}Every day{% endif %} it will search and write a CV and cover letter for each good match. It never applies or sends anything for you.</p>
+        <form method="post" action="/setup/start"><button class="{{ 'primary' if step.state == 'current' else '' }}" {% if busy or not flow.trusted %}disabled{% endif %} data-tour="setup-daily-start">Start every day</button></form>
+      {% endif %}
+    {% endif %}
+
+    </div>
+  </li>
+{% endfor %}
+</ol>
+{% endblock %}

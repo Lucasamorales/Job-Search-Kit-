@@ -22,6 +22,9 @@ class AppSettings(BaseModel):
     port: int = Field(default=8765, ge=1, le=65535)
     root: Path = Field(default=DEFAULT_ROOT, description="The Job Search Kit folder")
     log_level: str = Field(default="INFO")
+    # The demo serves a throwaway copy, while the kit's scripts always act on their own folder, so in
+    # the demo every button that starts a program would touch the real kit. They are refused instead.
+    demo: bool = False
 
     @field_validator("host")
     @classmethod

@@ -60,8 +60,11 @@ def page(request: Request, name: str, title: str, active: str, **context: object
     )
 
 
-@router.get("/", response_class=HTMLResponse)
-async def overview(request: Request) -> HTMLResponse:
+@router.get("/", response_class=HTMLResponse, response_model=None)
+async def overview(request: Request) -> HTMLResponse | RedirectResponse:
+    # A first-time user lands on setup; the overview would only list what is missing.
+    if not data.profile_ready() and not request.app.state.settings.demo:
+        return RedirectResponse("/setup", status_code=303)
     jobs = data.load_jobs()
     counts = data.status_counts(jobs.jobs)
     return page(
@@ -210,10 +213,3 @@ async def run_detail(request: Request, run_id: str) -> HTMLResponse:
     if text is None:
         raise HTTPException(status_code=404, detail="There is no log for that run.")
     return page(request, "run_log.html", f"Run {run_id}", "runs", run_id=run_id, log_text=text)
-
-
-@router.get("/settings", response_class=HTMLResponse)
-async def settings_page(request: Request) -> HTMLResponse:
-    view = data.settings_view()
-    tracker_file = cfgmod.tracker_path(view.values) if view.values else None
-    return page(request, "settings.html", "Settings", "settings", view=view, tracker_file=tracker_file)

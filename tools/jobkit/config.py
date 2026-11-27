@@ -79,6 +79,12 @@ NON_NEGATIVE_INTS = [
 ]
 
 
+# A web address without the https:// part: a domain, optionally with a path (it becomes a site: search).
+SITE = re.compile(
+    r"(?i)[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?)+(?:/[\w\-./]*)?"
+)
+
+
 def _get(cfg: dict[str, Any], path: tuple[str, ...]) -> Any:
     node: Any = cfg
     for key in path:
@@ -116,6 +122,11 @@ def validate(cfg: dict[str, Any]) -> list[str]:
     roles = _get(cfg, ("search", "roles"))
     if not isinstance(roles, list):
         problems.append("search.roles must be a list of job titles")
+    sites = _get(cfg, ("search", "extra_sites"))
+    if sites is not None and (
+        not isinstance(sites, list) or not all(isinstance(s, str) and SITE.fullmatch(s) for s in sites)
+    ):
+        problems.append("search.extra_sites must be a list of sites like computrabajo.com.ar")
     path = _get(cfg, ("tracker", "path"))
     if not isinstance(path, str) or not path.strip():
         problems.append("tracker.path must be a file path")

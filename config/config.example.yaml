@@ -38,6 +38,7 @@ search:
     onsite_cities: []          # cities where on-site / hybrid is fine
     onsite_elsewhere: flag     # skip | flag | ok  (on-site or hybrid in another city of your country)
     relocation: skip           # skip | flag | ok  (jobs that need you to move abroad)
+  extra_sites: []              # more job sites to search through web search, e.g. ["computrabajo.com.ar", "bumeran.com.ar"]
 
 # --- Which jobs get a tailored CV and cover letter ---
 filters:

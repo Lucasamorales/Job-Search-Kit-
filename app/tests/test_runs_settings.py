@@ -37,19 +37,19 @@ def test_run_log_refuses_unknown_or_odd_ids(client: TestClient, run_id: str) -> 
     assert client.get(f"/runs/{run_id}").status_code == 404
 
 
-def test_settings_page_summarises_the_settings(client: TestClient) -> None:
+def test_settings_page_shows_the_settings_in_a_form(client: TestClient) -> None:
     text = client.get("/settings").text
-    assert "Data Analyst, BI Analyst" in text
-    assert "60 / 100" in text
+    assert "Data Analyst\nBI Analyst</textarea>" in text
+    assert 'name="filters.min_score" value="60"' in text
     assert "Job Tracker.xlsx" in text
-    assert "acknowledged honestly in one line" in text
+    assert '<option value="honest_bridge" selected>' in text
 
 
 def test_settings_page_explains_a_broken_settings_file(client: TestClient, demo_root: Path) -> None:
     (demo_root / "profile" / "config.yaml").write_text("version: 1\nrun:\n  time: noon\n", encoding="utf-8")
     response = client.get("/settings")
     assert response.status_code == 200
-    assert "The settings need attention" in response.text
+    assert "These settings can't be used yet" in response.text
     assert "run.time must look like 09:30" in response.text
 
 

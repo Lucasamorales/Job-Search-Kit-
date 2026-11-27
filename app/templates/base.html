@@ -5,13 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }} · Job Search Kit</title>
   <link rel="stylesheet" href="{{ url_for('static', path='style.css') }}">
+  {% block head %}{% endblock %}
 </head>
-<body>
+<body data-page="{{ active }}">
   <header class="top">
     <a class="brand" href="/">Job Search Kit</a>
     <nav aria-label="Main">
       {% for key, label, href in nav_items %}
-        <a href="{{ href }}"{% if active == key %} aria-current="page"{% endif %}>{{ label }}</a>
+        <a href="{{ href }}" data-tour="nav-{{ key }}"{% if active == key %} aria-current="page"{% endif %}>{{ label }}</a>
       {% endfor %}
     </nav>
   </header>
@@ -20,5 +21,8 @@
     {% block content %}{% endblock %}
   </main>
   <footer>Everything here stays on this computer. Nothing is ever sent for you.</footer>
+  {# Guided tour: mount point and state URL. See docs/TUTORIAL-HOOKS.md. #}
+  <div id="tour-root" data-state-url="/api/state" data-page="{{ active }}"></div>
+  {% if tour_script %}<script src="{{ url_for('static', path='tour.js') }}" defer></script>{% endif %}
 </body>
 </html>

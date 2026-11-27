@@ -19,6 +19,8 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.logs import request_id
 from app.settings import AppSettings
+from app.system import RealSystem, System
+from app.tasks import TaskManager
 
 log = logging.getLogger("app")
 
@@ -28,12 +30,15 @@ SAFE_METHODS = {"GET", "HEAD", "OPTIONS"}
 
 templates = Jinja2Templates(directory=str(HERE / "templates"))
 templates.env.globals["nav_items"] = [
+    ("setup", "Set up", "/setup"),
     ("overview", "Overview", "/"),
     ("to-apply", "To Apply", "/to-apply"),
     ("applications", "Applications", "/applications"),
     ("runs", "Runs", "/runs"),
     ("settings", "Settings", "/settings"),
 ]
+# The guided tour is optional: base.html loads static/tour.js only once someone has written it.
+templates.env.globals["tour_script"] = (HERE / "static" / "tour.js").is_file()
 
 Handler = Callable[[Request], Awaitable[Response]]
 
@@ -58,12 +63,14 @@ def render(request: Request, name: str, context: dict[str, object], status_code:
     )
 
 
-def create_app(settings: AppSettings) -> FastAPI:
+def create_app(settings: AppSettings, system: System | None = None) -> FastAPI:
     # jobkit resolves its folder from this variable on every call.
     os.environ["JOBKIT_ROOT"] = str(settings.root)
 
     app = FastAPI(title="Job Search Kit", docs_url=None, redoc_url=None, openapi_url=None)
     app.state.settings = settings
+    app.state.system = system or RealSystem()
+    app.state.tasks = TaskManager(app.state.system)
     app.mount("/static", StaticFiles(directory=str(HERE / "static")), name="static")
 
     @app.middleware("http")
@@ -122,7 +129,8 @@ def create_app(settings: AppSettings) -> FastAPI:
     async def health() -> dict[str, str]:
         return {"status": "ok"}
 
-    from app import routes
+    from app import routes, routes_setup
 
     app.include_router(routes.router)
+    app.include_router(routes_setup.router)
     return app

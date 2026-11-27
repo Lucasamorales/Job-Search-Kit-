@@ -50,6 +50,8 @@ Skip this step in `dry_run` mode. Run `python tools/pipeline.py queue`. For each
 
 Run the `job-scraper` skill (`.claude/skills/job-scraper/SKILL.md`, what `/scrape` runs) with the saved queries in `.claude/skills/job-scraper/search-queries.md`. It uses every portal under `.agents/skills/` whose `enabled:` is true. Unattended overrides: "save these terms?" -> no; "want me to evaluate / rank?" -> no (Step 5 does it). Keep its report short in your context: counts per portal and any portal that failed.
 
+Then search the user's own extra sites, `search.extra_sites` in `profile/config.yaml` (shown by `python tools/pipeline.py config show`). They have no portal tool, so treat each one like a portal without a CLI in the skill's **1c (WebSearch fallback)**: for each site, run `site:<site> "<title>"` for up to 3 of `search.roles`, tag the hits with the site as their portal, and send them through the skill's same dedup and detail-fetch steps (robots check included). A site that returns nothing is reported, not retried.
+
 ## Step 5 - Score
 
 Follow `.claude/commands/rank.md` with `--limit <volume.rank_limit>`. Unattended override: at its Step 5 do not ask "Want to apply to any of these?"; just continue.

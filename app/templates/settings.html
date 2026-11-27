@@ -1,54 +1,65 @@
 {% extends "base.html" %}
 {% block content %}
-<h1>Settings</h1>
-<p class="muted">What the daily search uses. To change anything, open Claude in the kit folder and type <code>/preferences</code>.</p>
+{% macro input(f, err) %}
+  {% if f.kind == 'bool' %}
+    <label class="check"><input type="checkbox" name="{{ f.name }}" {% if values.get(f.name) %}checked{% endif %}> {{ f.label }}</label>
+  {% else %}
+    <label for="f-{{ f.name }}">{{ f.label }}</label>
+    {% if f.kind in ('lines', 'sites') %}
+      <textarea id="f-{{ f.name }}" name="{{ f.name }}" rows="{{ 3 if f.kind == 'sites' else 4 }}" placeholder="{{ f.example }}">{{ values.get(f.name, '') }}</textarea>
+    {% elif f.kind == 'choice' %}
+      <select id="f-{{ f.name }}" name="{{ f.name }}">
+        {% for value, text in f.choices %}<option value="{{ value }}" {% if values.get(f.name) == value %}selected{% endif %}>{{ text }}</option>{% endfor %}
+      </select>
+    {% else %}
+      <input id="f-{{ f.name }}" name="{{ f.name }}" value="{{ values.get(f.name, '') }}" placeholder="{{ f.example }}"
+        {% if f.kind in ('int', 'number') %}inputmode="decimal"{% endif %}>
+    {% endif %}
+  {% endif %}
+  {% if f.help %}<div class="muted small">{{ f.help }}</div>{% endif %}
+  {% if err %}<div class="errtext">{{ err }}</div>{% endif %}
+{% endmacro %}
 
-{% if view.problem %}
+<h1>Settings</h1>
+
+{% if settings_flash %}<p class="flash {{ settings_flash_kind }}" role="status">{{ settings_flash }}</p>{% endif %}
+{% if problems %}
 <section class="panel error" role="alert">
-  <h2>The settings need attention</h2>
-  <pre class="draft">{{ view.problem }}</pre>
-  <p class="small">File: {{ view.path }}</p>
+  <h2>These settings can't be used yet</h2>
+  <ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul>
 </section>
-{% else %}
-{% set v = view.values %}
-<div class="detail">
-  <section class="panel">
-    <h2>Daily run</h2>
-    <dl class="kv">
-      <dt>Mode</dt><dd>{{ 'Practice (search and score only)' if v.run.mode == 'dry_run' else 'Drafting CVs and cover letters' }}</dd>
-      <dt>Runs at</dt><dd>{{ v.run.time }} every day</dd>
-      <dt>New drafts per run</dt><dd>up to {{ v.volume.max_drafts_per_run }}</dd>
-      <dt>Pauses drafting at</dt><dd>{{ v.volume.max_waiting }} waiting</dd>
-    </dl>
-  </section>
-  <section class="panel">
-    <h2>Which jobs</h2>
-    <dl class="kv">
-      <dt>Job titles</dt><dd>{{ v.search.roles | join(', ') if v.search.roles else 'not set' }}</dd>
-      <dt>Home</dt><dd>{{ v.search.locations.home_city or '–' }}{% if v.search.locations.country %}, {{ v.search.locations.country }}{% endif %}</dd>
-      <dt>Remote</dt><dd>{{ 'yes' if v.search.locations.remote_ok else 'no' }}</dd>
-      <dt>Minimum score</dt><dd>{{ v.filters.min_score }} / 100</dd>
-      <dt>Lowest pay</dt><dd>{% if v.filters.pay_floor.amount %}{{ v.filters.pay_floor.currency }} {{ v.filters.pay_floor.amount }} per {{ v.filters.pay_floor.period }}{% else %}no limit{% endif %}</dd>
-    </dl>
-  </section>
-  <section class="panel">
-    <h2>Writing</h2>
-    <dl class="kv">
-      <dt>CV style</dt><dd>{{ '1 page' if v.writing.cv_template == 'harvard-one-page' else '2 pages' }}</dd>
-      <dt>Missing requirements</dt><dd>{{ 'acknowledged honestly in one line' if v.writing.gap_policy == 'honest_bridge' else 'left out, listed for interview prep' }}</dd>
-      <dt>Form answers</dt><dd>{{ 'yes' if v.writing.answers_file else 'no' }}</dd>
-      <dt>Contacts and drafts</dt><dd>{{ 'yes' if v.contacts.enabled else 'no' }}</dd>
-    </dl>
-  </section>
-  <section class="panel">
-    <h2>Spreadsheet and email</h2>
-    <dl class="kv">
-      <dt>Spreadsheet</dt><dd>{{ tracker_file }}</dd>
-      <dt>Email check</dt><dd>{% if v.email.enabled %}on ({{ 'marks clear confirmations' if v.email.mode == 'mark_applied' else 'lists them for you' }}), read-only{% else %}off{% endif %}</dd>
-    </dl>
-    <form method="post" action="/sync"><button class="primary">Update spreadsheet</button></form>
-  </section>
-</div>
-<p class="muted small">Settings file: {{ view.path }}</p>
 {% endif %}
+{% if errors %}<p class="flash bad" role="alert">Some answers need fixing. They're marked below.</p>{% endif %}
+
+<form method="post" action="/settings" class="settings" data-tour="settings-form">
+  {% for group in groups %}
+  <section class="panel" id="settings-{{ group.key }}" data-tour="settings-{{ group.key }}">
+    <h2>{{ group.title }}</h2>
+    {% if group.intro %}<p class="muted small">{{ group.intro }}</p>{% endif %}
+    {% if group.key == 'sites' and sites %}
+    <div class="sitelist">
+      {% for s in sites %}
+      <label class="check" title="{{ s.covers }}"><input type="checkbox" name="site" value="{{ s.key }}" {% if s.enabled %}checked{% endif %}> {{ s.label }} <span class="muted small">{{ s.short }}</span></label>
+      {% endfor %}
+    </div>
+    {% endif %}
+    <div class="fields">
+    {% for f in group.fields %}
+      {% set err = errors.get(f.name) %}
+      <div class="field{{ ' invalid' if err }}{{ ' wide' if f.kind in ('lines', 'sites') }}">{{ input(f, err) }}</div>
+    {% endfor %}
+    </div>
+  </section>
+  {% endfor %}
+
+  <div class="savebar">
+    <button class="primary" data-tour="settings-save">Save</button>
+    {% if mode %}<span class="muted small">The daily search is {{ 'in test mode (no CVs yet)' if mode == 'dry_run' else 'writing CVs and cover letters' }}. Turn it on or off on the <a href="/setup#step-daily">Set up</a> page.</span>{% endif %}
+  </div>
+</form>
+
+<section class="panel" data-tour="settings-spreadsheet-sync">
+  <h2>Spreadsheet</h2>
+  <form method="post" action="/sync"><button>Update spreadsheet now</button></form>
+</section>
 {% endblock %}

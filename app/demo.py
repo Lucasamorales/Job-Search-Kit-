@@ -142,6 +142,12 @@ def build_demo_workspace(root: Path) -> Path:
         encoding="utf-8",
     )
     (root / "CLAUDE.md").write_text("# Job Application Assistant for Alex Demo\n", encoding="utf-8")
+    # The job-site switches on the Settings page read each site's SKILL.md; copies keep the demo's
+    # switches from touching the real kit's files.
+    for site in (DEFAULT_ROOT / ".agents" / "skills").glob("*/SKILL.md"):
+        target = root / ".agents" / "skills" / site.parent.name / "SKILL.md"
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(site, target)
     for out_dir in ("cv", "cover_letters"):
         (root / out_dir).mkdir(exist_ok=True)
 

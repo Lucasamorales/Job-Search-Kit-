@@ -187,11 +187,15 @@ def settings_view() -> SettingsView:
         return SettingsView(None, str(exc), cfgmod.config_path())
 
 
+def profile_ready() -> bool:
+    claude_md = root() / "CLAUDE.md"
+    return claude_md.is_file() and "[YOUR_NAME]" not in claude_md.read_text(encoding="utf-8")
+
+
 def setup_problems() -> list[str]:
     problems = []
-    claude_md = root() / "CLAUDE.md"
-    if not claude_md.is_file() or "[YOUR_NAME]" in claude_md.read_text(encoding="utf-8"):
-        problems.append("Your profile is not set up yet: open Claude in the kit folder and run /setup.")
+    if not profile_ready():
+        problems.append("Your profile is not set up yet: finish the steps on the Set up page.")
     view = settings_view()
     if view.problem:
         problems.append(view.problem.splitlines()[0])

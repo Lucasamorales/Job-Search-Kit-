@@ -78,9 +78,24 @@ if ($python -and (Find-Program "bun") -and -not $CheckOnly) {
 Step "6/6  Check"
 if ($python) { & $python (Join-Path $Root "tools\doctor.py") }
 
+if ($CheckOnly) { exit 0 }
+
+# From here on she only uses the app, so leave a way back to it and open it.
+$launcher = Join-Path $Root "Open dashboard.bat"
+try {
+    $desktop = [Environment]::GetFolderPath("Desktop")
+    $shell = New-Object -ComObject WScript.Shell
+    $link = $shell.CreateShortcut((Join-Path $desktop "Job Search Kit.lnk"))
+    $link.TargetPath = $launcher
+    $link.WorkingDirectory = $Root
+    $link.Description = "Open the Job Search Kit"
+    $link.Save()
+    Say "[ok] 'Job Search Kit' shortcut on your desktop" "Green"
+} catch {
+    Say "[!] Could not add a desktop shortcut. Open the kit with 'Open dashboard.bat' instead." "Yellow"
+}
+
 Write-Host ""
-Say "Next:" "White"
-Say "  1. Double-click Start-Claude.bat. Sign in to Claude and answer YES to 'trust this folder'."
-Say "  2. In Claude, type /setup and follow the questions (have your CV as a PDF ready)."
-Say "  3. Then /doctor, and a practice run: /daily-run --dry-run"
-Say "  4. When it looks right, double-click 'Schedule daily run.bat'."
+Say "All installed. The Job Search Kit is opening in your browser: follow the steps on the Set up page." "White"
+Say "Next time, open it from the 'Job Search Kit' shortcut on your desktop."
+Start-Process -FilePath $launcher -WorkingDirectory $Root

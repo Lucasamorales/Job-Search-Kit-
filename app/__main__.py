@@ -51,6 +51,8 @@ def main(argv: list[str] | None = None) -> int:
     except SettingsError as exc:
         sys.stderr.write(f"{exc}\n")
         return 2
+    if args.demo:
+        settings = settings.model_copy(update={"demo": True})
     setup_logging(settings.log_level)
 
     from app.server import create_app

@@ -13,7 +13,7 @@
   <p>Prepared jobs appear here after the first daily run.</p>
 </section>
 {% else %}
-<table>
+<table data-tour="applications-list">
   <thead><tr><th>Job</th><th>Score</th><th>Status</th><th>Applied on</th><th>Apply via</th><th>Change status</th></tr></thead>
   <tbody>
   {% for job in jobs %}
@@ -26,13 +26,13 @@
       <td>
         <form method="post" action="/jobs/{{ job.id }}/status" class="actions">
           <label class="visually-hidden" for="status-{{ job.id }}">New status for {{ job.company }}</label>
-          <select id="status-{{ job.id }}" name="status" required>
+          <select id="status-{{ job.id }}" name="status" required data-tour="application-status">
             {% if job.status not in choices %}<option value="" selected disabled>Choose…</option>{% endif %}
             {% for choice in choices %}
               <option value="{{ choice }}"{% if choice == job.status %} selected{% endif %}>{{ labels[choice] }}</option>
             {% endfor %}
           </select>
-          <button>Save</button>
+          <button data-tour="application-status-save">Save</button>
         </form>
       </td>
     </tr>

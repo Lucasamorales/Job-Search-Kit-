@@ -55,14 +55,19 @@ def test_overview_empty_state(client: TestClient, demo_root: Path) -> None:
     assert "No applications yet." in response.text
 
 
-def test_overview_lists_setup_problems(client: TestClient, demo_root: Path) -> None:
+def test_overview_sends_a_new_user_to_setup(client: TestClient, demo_root: Path) -> None:
     (demo_root / "CLAUDE.md").write_text("# Job Application Assistant for [YOUR_NAME]\n", encoding="utf-8")
+    response = client.get("/", follow_redirects=False)
+    assert response.status_code == 303
+    assert response.headers["location"] == "/setup"
+
+
+def test_overview_lists_setup_problems(client: TestClient, demo_root: Path) -> None:
     (demo_root / "profile" / "config.yaml").write_text(
         "version: 1\nfilters:\n  min_score: 500\n", encoding="utf-8"
     )
     text = client.get("/").text
     assert "Things to fix" in text
-    assert "run /setup" in text
     assert "profile/config.yaml has problems" in text
 
 

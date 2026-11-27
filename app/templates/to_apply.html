@@ -13,7 +13,7 @@
   <p>The next daily run adds new jobs here.</p>
 </section>
 {% else %}
-<table>
+<table data-tour="to-apply-list">
   <thead><tr><th>Score</th><th>Job</th><th>What to do</th><th>Files</th><th>Contacts</th><th></th></tr></thead>
   <tbody>
   {% for job in jobs %}
@@ -21,14 +21,14 @@
       <td class="score">{{ job.score if job.score is not none else '–' }}</td>
       <td><a href="/jobs/{{ job.id }}"><strong>{{ job.company }}</strong></a><br>{{ job.role }}
         <div class="muted small">{{ job.apply_via or '' }}{% if job.needs_account %} · account needed{% endif %}{% if job.pay %} · {{ job.pay }}{% endif %}</div></td>
-      <td>{{ job.what_to_do }}</td>
+      <td data-tour="job-what-to-do">{{ job.what_to_do }}</td>
       <td class="links">
-        {% if job.link %}<a href="{{ job.link }}" target="_blank" rel="noopener noreferrer">Open posting</a>{% endif %}
-        {% set cv = file_href(job.cv_pdf) %}{% if cv %}<a href="{{ cv }}" target="_blank">CV</a>{% endif %}
-        {% set letter = file_href(job.cover_pdf) %}{% if letter %}<a href="{{ letter }}" target="_blank">Cover letter</a>{% endif %}
-        {% set answers = file_href(job.answers_file) %}{% if answers %}<a href="{{ answers }}" target="_blank">Form answers</a>{% endif %}
+        {% if job.link %}<a href="{{ job.link }}" target="_blank" rel="noopener noreferrer" data-tour="job-open-posting">Open posting</a>{% endif %}
+        {% set cv = file_href(job.cv_pdf) %}{% if cv %}<a href="{{ cv }}" target="_blank" data-tour="job-cv">CV</a>{% endif %}
+        {% set letter = file_href(job.cover_pdf) %}{% if letter %}<a href="{{ letter }}" target="_blank" data-tour="job-cover-letter">Cover letter</a>{% endif %}
+        {% set answers = file_href(job.answers_file) %}{% if answers %}<a href="{{ answers }}" target="_blank" data-tour="job-form-answers">Form answers</a>{% endif %}
       </td>
-      <td class="small">
+      <td class="small" data-tour="job-contacts">
         {% for c in job.contacts %}
           <div>{{ c.name or '' }}{% if c.title %}, {{ c.title }}{% endif %}
             {% if c.email %}<br>{{ c.email }}{% if c.email_guessed %} <span class="badge warn">guessed</span>{% endif %}{% endif %}</div>
@@ -36,8 +36,8 @@
       </td>
       <td>
         <form method="post" action="/jobs/{{ job.id }}/mark" class="actions">
-          <button class="primary" name="status" value="applied">Applied</button>
-          <button name="status" value="skipped">Skip</button>
+          <button class="primary" name="status" value="applied" data-tour="job-mark-applied">Applied</button>
+          <button name="status" value="skipped" data-tour="job-mark-skip">Skip</button>
         </form>
       </td>
     </tr>
